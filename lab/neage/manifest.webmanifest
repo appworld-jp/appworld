@@ -1,0 +1,38 @@
+{
+  "name": "値上げ帳",
+  "short_name": "値上げ帳",
+  "description": "いつも買う物の値段を記録して、いつ・いくら上がったかを見る帳面です。100gあたりの値段や、最初の記録からの上がり幅、内容量が減った物もわかります。",
+  "lang": "ja",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#D33A2C",
+  "theme_color": "#D33A2C",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

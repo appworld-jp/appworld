@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>暖房費くらべ</title>
+<meta name="description" content="エアコン、石油ファンヒーター、こたつ、電気毛布、ホットカーペット、オイルヒーターなどの暖房費を、1時間・1日・1か月で比べます。電気代の単価や灯油の値段、使う時間を変えられ、組み合わせも比べられます。">
+<meta name="theme-color" content="#E8562A">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="暖房費くらべ">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="hd">
+  <a class="back" href="../">UBUGOE Lab</a>
+  <h1><span class="flame" aria-hidden="true"></span>暖房費くらべ</h1>
+  <p class="lead">どの暖房がいちばん安いか、1か月の費用で比べられます。</p>
+</header>
+
+<main class="wrap">
+  <section class="cond" aria-labelledby="condH">
+    <h2 id="condH" class="sr">条件</h2>
+    <div class="cond-grid">
+      <label class="cf" for="pE"><span class="cl">電気代</span>
+        <span class="ci"><input id="pE" type="text" inputmode="decimal" autocomplete="off" placeholder="31"><span class="u">円/kWh</span></span>
+      </label>
+      <label class="cf kero" for="pK"><span class="cl">灯油</span>
+        <span class="ci"><input id="pK" type="text" inputmode="decimal" autocomplete="off" placeholder="例：120"><span class="u">円/L</span></span>
+      </label>
+      <label class="cf gas" for="pG"><span class="cl">都市ガス</span>
+        <span class="ci"><input id="pG" type="text" inputmode="decimal" autocomplete="off" placeholder="例：180"><span class="u">円/m³</span></span>
+      </label>
+      <label class="cf" for="hD"><span class="cl">1日に使う時間</span>
+        <span class="ci"><input id="hD" type="text" inputmode="decimal" autocomplete="off" placeholder="8"><span class="u">時間</span></span>
+      </label>
+      <label class="cf" for="dM"><span class="cl">1か月に使う日数</span>
+        <span class="ci"><input id="dM" type="text" inputmode="numeric" autocomplete="off" placeholder="30"><span class="u">日</span></span>
+      </label>
+    </div>
+    <p class="err" id="condErr" role="alert"></p>
+    <p class="hint" id="condHint">灯油とガスは、お住まいの地域の値段を入れてください。電気代の31円/kWhは、全国家庭電気製品公正取引協議会の目安の単価です。検針票の単価に変えると、より近い額になります。</p>
+  </section>
+
+  <section class="res" aria-labelledby="resH">
+    <div class="res-head">
+      <h2 id="resH">安い順</h2>
+      <div class="seg" role="group" aria-label="並べ方" id="sortSeg">
+        <button type="button" data-v="m" aria-pressed="true">1か月</button>
+        <button type="button" data-v="h" aria-pressed="false">1時間</button>
+      </div>
+    </div>
+    <div class="seg wide" role="group" aria-label="しぼりこみ" id="areaSeg">
+      <button type="button" data-v="all" aria-pressed="true">すべて</button>
+      <button type="button" data-v="room" aria-pressed="false">部屋を暖める</button>
+      <button type="button" data-v="spot" aria-pressed="false">足元・体</button>
+    </div>
+    <p class="sum" id="sum" aria-live="polite"></p>
+    <ol class="rank" id="rank"></ol>
+    <p class="empty" id="rankEmpty" hidden></p>
+    <p class="note">消費電力や灯油・ガスの量は、一般的な目安です。機種や部屋の広さ、外の気温で変わります。「目安を変える」から、お使いの機器の値に直せます。こたつや電気毛布は体や足元だけを温めるので、部屋全体を暖める器具とは役目がちがいます。</p>
+  </section>
+
+  <section class="picks" id="picks" hidden aria-labelledby="picksH">
+    <h2 id="picksH">あると便利なもの</h2>
+    <ul class="pk-list" id="pickList"></ul>
+    <p class="pk-note">リンクから買うと、運営に紹介料が入ることがあります。</p>
+  </section>
+
+  <section class="blk" aria-labelledby="devH">
+    <h2 id="devH">比べる器具</h2>
+    <p class="note">押すと、比べる一覧に出したり外したりできます。</p>
+    <div class="chips" id="devChips"></div>
+    <button type="button" class="fc-open" id="cOpen" aria-expanded="false">＋ 自分で入力</button>
+    <form class="cform" id="cForm" hidden novalidate>
+      <label class="field"><span>名前</span><input id="cName" type="text" maxlength="20" autocomplete="off" enterkeyhint="next" placeholder="脱衣所の小型ヒーター"></label>
+      <div class="three">
+        <label class="field"><span>消費電力（W）</span><input id="cW" type="text" inputmode="decimal" autocomplete="off" placeholder="600"></label>
+        <label class="field"><span>灯油（L/時）</span><input id="cL" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+        <label class="field"><span>ガス（m³/時）</span><input id="cG" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+      </div>
+      <label class="check"><input id="cRoom" type="checkbox"><span>部屋全体を暖める器具</span></label>
+      <p class="err" id="cErr" role="alert"></p>
+      <div class="acts">
+        <button type="submit" class="btn">追加</button>
+        <button type="button" class="btn ghost" id="cNo">やめる</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="blk" aria-labelledby="comboH">
+    <h2 id="comboH">組み合わせ</h2>
+    <p class="note">「こたつ＋エアコン（弱め）」のように、いっしょに使う器具をまとめて比べます。</p>
+    <ul class="combos" id="comboList"></ul>
+    <button type="button" class="btn ghost small" id="kOpen" aria-expanded="false">組み合わせを作る</button>
+    <div class="kform" id="kForm" hidden>
+      <p class="kq" id="kQ">使う器具を2つ以上選んでください。</p>
+      <div class="chips" id="kChips" role="group" aria-labelledby="kQ"></div>
+      <p class="kprev" id="kPrev" aria-live="polite"></p>
+      <p class="err" id="kErr" role="alert"></p>
+      <div class="acts">
+        <button type="button" class="btn" id="kMake">作る</button>
+        <button type="button" class="btn ghost" id="kNo">やめる</button>
+      </div>
+    </div>
+  </section>
+
+  <details class="box">
+    <summary>データの引っ越し・初期値</summary>
+    <p>機種変更のときは、ファイルに書き出して新しい端末で読み込んでください。</p>
+    <div class="row">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+    <p>器具の目安や単価を、はじめの値に戻します。自分で入れた器具と組み合わせは残ります。</p>
+    <div class="row"><button type="button" class="btn ghost small" id="resetBtn">初期値に戻す</button></div>
+  </details>
+
+  <footer class="foot">
+    <p>単価や器具の目安は、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>

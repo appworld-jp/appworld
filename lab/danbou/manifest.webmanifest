@@ -1,0 +1,38 @@
+{
+  "name": "暖房費くらべ",
+  "short_name": "暖房費くらべ",
+  "description": "エアコン、石油ファンヒーター、こたつ、電気毛布、ホットカーペット、オイルヒーターなどの暖房費を、1時間・1日・1か月で比べます。電気代の単価や灯油の値段、使う時間を変えられ、組み合わせも比べられます。",
+  "lang": "ja",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#E8562A",
+  "theme_color": "#E8562A",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

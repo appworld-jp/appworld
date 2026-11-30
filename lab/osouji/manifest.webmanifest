@@ -1,0 +1,38 @@
+{
+  "name": "大掃除の段取り",
+  "short_name": "大掃除の段取り",
+  "description": "掃除する場所を選ぶと、やる順番、使う道具と洗剤、目安の時間を出して、終わらせたい日までの予定に並べます。塩素系と酸性の洗剤を同じ日に使わないように分けます。",
+  "lang": "ja",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1C5A70",
+  "theme_color": "#1C5A70",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

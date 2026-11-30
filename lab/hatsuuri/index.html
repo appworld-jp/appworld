@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>初売り・福袋の予算帳</title>
+<meta name="description" content="年末年始のセールや初売り、福袋で欲しい物を予算と並べて、使いすぎを防ぎます。予算を超えたら、見送る候補を出します。">
+<meta name="theme-color" content="#B8292B">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="初売り・福袋の予算帳">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="hd">
+  <a class="back" href="../">UBUGOE Lab</a>
+  <h1><span class="h-a">初売り・福袋の</span><span class="h-b">予算帳</span></h1>
+  <p class="lead">欲しい物を予算と並べて、買いすぎる前に気づけます。</p>
+</header>
+
+<main class="wrap">
+  <section class="purse" id="purse" aria-labelledby="pH">
+    <h2 id="pH" class="sr">予算</h2>
+    <div class="p-top">
+      <div class="p-bud">
+        <small>予算</small>
+        <b id="budNum">未設定</b>
+      </div>
+      <button type="button" class="btn ghost small" id="budBtn">予算を決める</button>
+    </div>
+    <form class="bud-form" id="budForm" novalidate hidden>
+      <label class="field"><span>全体の予算（円）</span><input id="budIn" type="text" inputmode="numeric" autocomplete="off" placeholder="30000" aria-describedby="budErr"></label>
+      <div class="row">
+        <button type="submit" class="btn small">決める</button>
+        <button type="button" class="btn ghost small" id="budCancel">やめる</button>
+      </div>
+      <p class="err" id="budErr" role="alert"></p>
+    </form>
+    <div class="verdict" id="verdict" aria-live="polite">
+      <p class="v-main" id="vMain"></p>
+      <p class="v-sub" id="vSub"></p>
+    </div>
+    <div class="gauge" id="gauge" aria-hidden="true"><i class="g-paid" id="gPaid"></i><i class="g-plan" id="gPlan"></i><i class="g-over" id="gOver"></i></div>
+    <dl class="nums" id="nums">
+      <div><dt><i class="k-paid"></i>買った</dt><dd id="nPaid">0円</dd></div>
+      <div><dt><i class="k-plan"></i>これから（見込み）</dt><dd id="nPlan">0円</dd></div>
+      <div><dt>残りの予算</dt><dd id="nLeft">—</dd></div>
+      <div class="saved"><dt>見送って浮いた額</dt><dd id="nSaved">0円</dd></div>
+    </dl>
+  </section>
+
+  <section class="empty" id="empty" hidden>
+    <p class="empty-h">欲しい物を1つ入れてみてください。</p>
+    <p>福袋、初売りのセール品、ネットの年末セール。値段と欲しさを入れると、予算に収まるかがわかります。</p>
+    <div class="row center">
+      <button type="button" class="btn" id="firstAdd">欲しい物を追加</button>
+      <button type="button" class="btn ghost" id="sampleBtn">例を見る</button>
+    </div>
+  </section>
+
+  <p class="sample-bar" id="sampleBar" hidden>例を表示しています。<button type="button" class="link" id="clearSample">例を消す</button></p>
+
+  <section class="cut" id="cutSec" hidden aria-labelledby="cutH">
+    <h2 id="cutH">見送り候補</h2>
+    <p class="note" id="cutNote"></p>
+    <ul class="list" id="cutList"></ul>
+    <button type="button" class="btn small" id="cutAll">候補をまとめて見送る</button>
+  </section>
+
+  <nav class="tabs" id="tabs" aria-label="表示" hidden>
+    <button type="button" class="tab" data-tab="want" aria-pressed="true">欲しい物<span id="cWant"></span></button>
+    <button type="button" class="tab" data-tab="day" aria-pressed="false">売る日ごと</button>
+    <button type="button" class="tab" data-tab="done" aria-pressed="false">買った・見送り<span id="cDone"></span></button>
+  </nav>
+
+  <section id="wantView" class="view" hidden aria-label="欲しい物">
+    <ul class="list" id="wantList"></ul>
+    <p class="none" id="wantNone">これから買う物はありません。右下の「追加」から入れられます。</p>
+    <aside class="picks" id="picks" hidden aria-labelledby="pkH">
+      <h2 id="pkH">あると便利なもの</h2>
+      <ul id="pickList"></ul>
+      <p class="pk-note">リンクから買うと、運営に紹介料が入ることがあります。</p>
+    </aside>
+  </section>
+
+  <section id="dayView" class="view" hidden aria-label="売る日ごと">
+    <div id="days"></div>
+  </section>
+
+  <section id="doneView" class="view" hidden aria-label="買った・見送り">
+    <h3 class="sub-h">買った物</h3>
+    <ul class="list" id="boughtList"></ul>
+    <p class="none" id="boughtNone">買った物はまだありません。欲しい物を開いて「買った」を押すと、ここに入ります。</p>
+    <h3 class="sub-h">見送った物</h3>
+    <ul class="list" id="skipList"></ul>
+    <p class="none" id="skipNone">見送った物はありません。</p>
+  </section>
+
+  <details class="box">
+    <summary>データの引っ越し</summary>
+    <p>記録はこの端末のブラウザにだけあります。機種変更のときは、ファイルに書き出して新しい端末で読み込んでください。</p>
+    <div class="row">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <footer class="foot">
+    <p>予算と欲しい物の記録は、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<button type="button" class="fab" id="addBtn" hidden><span aria-hidden="true">＋</span>追加</button>
+
+<dialog id="edit" class="dlg" aria-labelledby="eH">
+  <form class="d-in" id="form" novalidate>
+    <h2 id="eH">欲しい物を追加</h2>
+    <label class="field"><span>名前</span><input id="fName" type="text" maxlength="30" autocomplete="off" placeholder="コーヒー豆の福袋"></label>
+    <div class="two">
+      <label class="field"><span>店</span><input id="fShop" type="text" maxlength="20" autocomplete="off" list="shops" placeholder="駅前のカルディ"></label>
+      <label class="field"><span>だいたいの値段（円）</span><input id="fPrice" type="text" inputmode="numeric" autocomplete="off" placeholder="3000"></label>
+    </div>
+    <datalist id="shops"></datalist>
+    <fieldset class="seg-f">
+      <legend>どれくらい欲しい？</legend>
+      <div class="want" id="wantSeg">
+        <label><input type="radio" name="want" value="3"><span><b class="w3">◎</b>絶対ほしい</span></label>
+        <label><input type="radio" name="want" value="2" checked><span><b class="w2">○</b>できれば</span></label>
+        <label><input type="radio" name="want" value="1"><span><b class="w1">△</b>安ければ</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="seg-f">
+      <legend>種類</legend>
+      <div class="chips" id="kindChips"></div>
+    </fieldset>
+    <fieldset class="seg-f">
+      <legend>いつ売る？</legend>
+      <div class="chips" id="dateChips"></div>
+      <label class="field inline"><input id="fDate" type="date" aria-label="売る日"><button type="button" class="link" id="dateClear">未定にする</button></label>
+    </fieldset>
+    <label class="field"><span>時間・メモ</span><input id="fMemo" type="text" maxlength="40" autocomplete="off" placeholder="朝9時から整理券。中身は5点"></label>
+    <p class="err" id="fErr" role="alert"></p>
+    <div class="acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="eCancel">キャンセル</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="view" class="dlg" aria-labelledby="vName">
+  <div class="d-in">
+    <p class="v-state" id="vState"></p>
+    <h2 id="vName"></h2>
+    <dl class="v-dl" id="vDl"></dl>
+    <form class="buy" id="buyForm" novalidate hidden>
+      <label class="field"><span>実際に払った値段（円）</span><input id="buyIn" type="text" inputmode="numeric" autocomplete="off" aria-describedby="buyErr"></label>
+      <p class="err" id="buyErr" role="alert"></p>
+      <div class="row">
+        <button type="submit" class="btn small">記録する</button>
+        <button type="button" class="btn ghost small" id="buyCancel">やめる</button>
+      </div>
+    </form>
+    <div class="acts" id="vActs">
+      <button type="button" class="btn" id="vBuy">買った</button>
+      <button type="button" class="btn ghost" id="vSkip">見送る</button>
+    </div>
+    <div class="acts sub">
+      <button type="button" class="link" id="vEdit">編集</button>
+      <button type="button" class="link" id="vBack" hidden>欲しい物に戻す</button>
+      <button type="button" class="link danger" id="vDel">削除</button>
+      <button type="button" class="link" id="vClose">閉じる</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>

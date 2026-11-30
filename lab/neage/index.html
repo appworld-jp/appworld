@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>値上げ帳</title>
+<meta name="description" content="いつも買う物の値段を記録して、いつ・いくら上がったかを見る帳面です。100gあたりの値段や、最初の記録からの上がり幅、内容量が減った物もわかります。">
+<meta name="theme-color" content="#D33A2C">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="値上げ帳">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="hd">
+  <div class="hd-in">
+    <a class="back" href="../">UBUGOE Lab</a>
+    <div class="brand">
+      <svg class="brand-tag" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 8a4 4 0 0 1 4-4h13l15 15a3 3 0 0 1 0 4L23 36a3 3 0 0 1-4 0L4 21z"/><circle cx="12" cy="12" r="3.2"/><path class="arr" d="M21 27v-9m-4 4 4-4 4 4"/></svg>
+      <h1>値上げ帳</h1>
+    </div>
+    <p class="lead">いつも買う物の値段をつけておくと、いつ・いくら上がったかがわかります。</p>
+  </div>
+</header>
+
+<main class="wrap" id="home">
+  <section class="empty" id="empty" hidden aria-labelledby="emH">
+    <div class="demo" aria-hidden="true">
+      <div class="demo-tag">
+        <span class="demo-name">卵 10個</span>
+        <span class="demo-old">228円</span>
+        <span class="demo-new">298円</span>
+        <span class="sticker up">＋70円</span>
+      </div>
+    </div>
+    <h2 id="emH" class="empty-h">よく買う物の値段を記録しましょう。</h2>
+    <p>レシートを見ながら、品名と値段と内容量を入れます。同じ物をまた記録すると、前より上がったかどうかがわかります。</p>
+    <div class="row center">
+      <button type="button" class="btn" id="firstAdd">値段を記録する</button>
+      <button type="button" class="btn ghost" id="sampleBtn">例を見る</button>
+    </div>
+  </section>
+
+  <div class="sample-bar" id="sampleBar" hidden>
+    <p>例を表示しています。</p>
+    <button type="button" class="btn ghost small" id="clearSample">例を消す</button>
+  </div>
+
+  <section class="sum" id="sum" hidden aria-labelledby="sumH">
+    <h2 id="sumH" class="sr">まとめ</h2>
+    <div class="sum-grid">
+      <div class="s"><small>記録した品</small><b id="sAll">0品</b></div>
+      <div class="s up"><small>上がった</small><b id="sUp">0品</b></div>
+      <div class="s down"><small>下がった</small><b id="sDown">0品</b></div>
+    </div>
+    <p class="sum-line" id="sumLine" aria-live="polite"></p>
+  </section>
+
+  <section class="sec" id="upSec" hidden aria-labelledby="upH">
+    <h2 id="upH"><span class="h-mark" aria-hidden="true">▲</span>上がった物</h2>
+    <p class="note">最初に記録したときと、いちばん新しい記録を比べています。</p>
+    <ol class="up-list" id="upList"></ol>
+  </section>
+
+  <section class="sec" id="allSec" hidden aria-labelledby="allH">
+    <div class="sec-head">
+      <h2 id="allH">すべての品<span class="cnt" id="allCnt"></span></h2>
+      <div class="sort" role="group" aria-label="並べ方" id="sortSeg">
+        <button type="button" data-v="up" aria-pressed="true">上がった順</button>
+        <button type="button" data-v="new" aria-pressed="false">新しい順</button>
+        <button type="button" data-v="name" aria-pressed="false">名前順</button>
+      </div>
+    </div>
+    <input id="q" class="search" type="search" placeholder="卵、牛乳" aria-label="品名で探す" autocomplete="off" hidden>
+    <p class="note" id="qNone" hidden>見つかりませんでした。</p>
+    <ul class="shelf" id="shelf"></ul>
+  </section>
+
+  <details class="box">
+    <summary>データの引っ越し</summary>
+    <p>記録はこの端末の中だけにあります。機種変更のときは、ファイルに書き出して新しい端末で読み込んでください。</p>
+    <div class="row">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <footer class="foot">
+    <p>値段の記録は、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<main class="wrap detail" id="detail" hidden aria-labelledby="dName">
+  <div class="d-top">
+    <button type="button" class="back-btn" id="dBack"><span aria-hidden="true">‹</span> 一覧へ</button>
+  </div>
+  <section class="big-tag" aria-labelledby="dName">
+    <h2 id="dName"></h2>
+    <p class="bt-meta" id="dMeta"></p>
+    <p class="bt-price"><b id="dPrice"></b></p>
+    <p class="bt-unit" id="dUnit"></p>
+    <span class="sticker" id="dSticker" hidden></span>
+  </section>
+  <section class="delta" id="dDelta" aria-live="polite"></section>
+  <div class="stores" id="dStores" role="group" aria-label="店で絞る" hidden></div>
+  <section class="chart-box" id="dChartBox" aria-labelledby="dChartH">
+    <h3 id="dChartH">値段の移り変わり</h3>
+    <div id="dChart"></div>
+  </section>
+  <section class="recs" aria-labelledby="dRecH">
+    <h3 id="dRecH">記録</h3>
+    <p class="note">押すと直せます。</p>
+    <ol class="rec-list" id="dRecs"></ol>
+  </section>
+  <button type="button" class="btn wide" id="dAdd">この品の値段を記録する</button>
+  <section class="picks" id="dPicks" hidden></section>
+  <button type="button" class="link danger" id="dDelAll">この品の記録をすべて消す</button>
+</main>
+
+<button type="button" class="fab" id="addBtn" hidden><span aria-hidden="true">＋</span>値段を記録</button>
+
+<dialog id="edit" class="dlg" aria-labelledby="eH">
+  <form class="dlg-in" id="form" novalidate>
+    <h2 id="eH">値段を記録</h2>
+    <fieldset class="pick-f" id="nameF">
+      <legend>品名</legend>
+      <div class="chips" id="itemChips"></div>
+      <div class="chips" id="otherChips" hidden></div>
+    </fieldset>
+    <label class="field"><span>店</span><input id="fStore" type="text" maxlength="20" autocomplete="off" list="storeList" placeholder="駅前のスーパー"></label>
+    <datalist id="storeList"></datalist>
+    <div class="chips small" id="storeChips"></div>
+    <div class="two">
+      <label class="field"><span>値段（税込）</span><span class="with-unit"><input id="fPrice" type="text" inputmode="numeric" autocomplete="off" placeholder="298"><i>円</i></span></label>
+      <div class="field"><label for="fSize">内容量</label><span class="with-unit"><input id="fSize" type="text" inputmode="decimal" autocomplete="off" placeholder="450"><select id="fUnit" aria-label="内容量の単位"></select></span></div>
+    </div>
+    <label class="field"><span>買った日</span><input id="fDate" type="date"></label>
+    <p class="calc" id="fCalc" aria-live="polite"></p>
+    <p class="err" id="fErr" role="alert"></p>
+    <div class="dlg-acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="eCancel">キャンセル</button>
+    </div>
+    <div class="dlg-sub" id="eMore" hidden>
+      <button type="button" class="link danger" id="eDel">この記録を消す</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>

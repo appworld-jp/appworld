@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ふるさと納税ノート</title>
+<meta name="description" content="ふるさと納税の寄付を、自治体・金額・返礼品と一緒に記録。年ごとに寄付先の数を数え、ワンストップ特例の申請書の出し忘れや、届いていない受領証明書を一覧にします。">
+<meta name="theme-color" content="#2F5D4E">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ふるさと納税ノート">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="top">
+  <div class="top-in">
+    <a class="back" href="../">UBUGOE Lab</a>
+    <h1>ふるさと納税<span>ノート</span></h1>
+    <p class="lead">寄付を書いておけば、年末の申請書の出し忘れを防げます。</p>
+    <button type="button" class="add" id="addBtn"><span aria-hidden="true">＋</span>寄付を記録</button>
+  </div>
+  <svg class="hills" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 36V22C40 8 80 6 120 18S200 34 250 20 340 2 400 14V36Z" class="h1"/>
+    <path d="M0 36V30C60 20 110 22 170 30S290 36 400 24V36Z" class="h2"/>
+  </svg>
+</header>
+
+<main class="wrap">
+  <nav class="years" id="years" aria-label="年の切り替え" hidden></nav>
+
+  <section class="board" id="board" aria-live="polite" hidden>
+    <div class="slots-box">
+      <div class="slots-head">
+        <h2 id="slotsH">寄付先</h2>
+        <p class="slots-n" id="slotsN"></p>
+      </div>
+      <div class="slots" id="slots" aria-hidden="true"></div>
+      <p class="rule">ワンストップ特例は、寄付先が5団体まで（同じ自治体は何回寄付しても1団体）。申請書は寄付ごとに出し、翌年1月10日必着です。</p>
+    </div>
+    <div class="alert" id="alert" hidden></div>
+    <div class="nums">
+      <div class="num"><small>寄付の合計</small><b id="total"></b><span id="count"></span></div>
+      <div class="num cap">
+        <small>上限の目安まで</small>
+        <b id="rest"></b><span id="restSub"></span>
+        <div class="bar" id="bar" hidden><i id="barIn"></i></div>
+      </div>
+    </div>
+    <form class="capf" id="capForm" novalidate>
+      <label for="capIn">上限の目安（ポータルサイトのシミュレーターで調べた額）</label>
+      <div class="capf-row">
+        <input id="capIn" type="text" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="58000">
+        <span class="yen">円</span>
+        <button type="submit" class="btn small">決定</button>
+      </div>
+      <p class="err" id="capErr" role="alert"></p>
+      <p class="fine">上限は目安です。正確な額は源泉徴収票などで確かめてください。</p>
+    </form>
+    <fieldset class="filing">
+      <legend id="filingL">この年の分で、確定申告をしますか？</legend>
+      <div class="seg" id="filingSeg">
+        <label><input type="radio" name="filing" value="no"><span>しない</span></label>
+        <label><input type="radio" name="filing" value="tax"><span>する</span></label>
+        <label><input type="radio" name="filing" value=""><span>まだわからない</span></label>
+      </div>
+      <p class="fine" id="filingHint"></p>
+    </fieldset>
+  </section>
+
+  <section class="todo" id="todo" hidden>
+    <h2>やること</h2>
+    <div id="todoLists"></div>
+    <p class="none" id="todoNone" hidden>今はやることはありません。</p>
+  </section>
+
+  <section class="list" id="listSec" hidden>
+    <div class="list-head"><h2 id="listH">寄付の記録</h2><span id="listN"></span></div>
+    <ol class="cards" id="cards"></ol>
+    <p class="fine" id="yearNote">年は寄付した日（1月1日〜12月31日）で分けています。年末の寄付は、支払い方法によって翌年の扱いになることがあるので、受領証明書の日付で確かめてください。</p>
+  </section>
+
+  <aside class="picks" id="picks" hidden></aside>
+
+  <section class="empty" id="empty" hidden>
+    <svg viewBox="0 0 160 110" width="160" height="110" aria-hidden="true">
+      <path d="M10 92C40 70 70 72 96 84S140 96 152 86V104H10Z" class="e-hill"/>
+      <rect x="44" y="22" width="72" height="62" rx="8" class="e-note"/>
+      <path d="M56 40h48M56 52h48M56 64h30" class="e-line"/>
+      <circle cx="116" cy="28" r="14" class="e-kaki"/>
+      <path d="M112 15c3-5 9-5 11-2-4 1-7 2-11 2z" class="e-leaf"/>
+    </svg>
+    <p class="empty-h">まず、寄付を1件記録してください。</p>
+    <p>寄付先の数と、申請書を出したかどうかが、年ごとにまとまります。</p>
+    <div class="row-btns center"><button type="button" class="btn ghost" id="sampleBtn">例を見る</button></div>
+  </section>
+
+  <div class="sample-bar" id="sampleBar" hidden>
+    <p>例の記録が入っています。</p>
+    <button type="button" class="btn ghost small" id="clearSample">例を消す</button>
+  </div>
+
+  <details class="memo">
+    <summary>ワンストップ特例と確定申告</summary>
+    <ul>
+      <li>ワンストップ特例は、確定申告をしなくても寄付金控除を受けられるしくみです。使えるのは、もともと確定申告をする必要がない会社員などで、1年間（1月1日〜12月31日）の寄付先が5団体までのときです。</li>
+      <li>同じ自治体に何回寄付しても、数えるのは1団体です。ただし申請書は寄付ごとに出します。</li>
+      <li>申請書は、寄付した自治体に、寄付した翌年の1月10日までに届くように出します。</li>
+      <li>医療費控除などで確定申告をするときや、寄付先が6団体以上のときは、ワンストップ特例は使えません。確定申告で、その年の寄付をすべて寄付金控除として申告します（申請書を出していても、確定申告をすると特例は使われません）。</li>
+      <li>申請書を出したあとに住所などが変わったときは、翌年1月10日までに、寄付した自治体へ変更の届け出をします。</li>
+      <li>上限の範囲内なら、原則として寄付した額から2,000円を引いた分が控除されます（確定申告では所得税と住民税から、ワンストップ特例では住民税から）。</li>
+    </ul>
+    <p class="fine">くわしくは総務省の「ふるさと納税ポータルサイト」や、寄付した自治体の案内で確かめてください。このアプリは控除の額を計算しません。</p>
+  </details>
+
+  <details class="move">
+    <summary>データの引っ越し</summary>
+    <p>記録はこの端末にだけあります。機種変更のときは、ファイルに書き出して、新しい端末で読み込みます。</p>
+    <div class="row-btns">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <footer class="foot">
+    <p>寄付の記録は、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<dialog id="edit" class="dlg" aria-labelledby="eH">
+  <form id="form" class="dlg-in" novalidate>
+    <h2 id="eH">寄付を記録</h2>
+    <div class="two">
+      <label class="field"><span>都道府県<em>必須</em></span><select id="fPref"></select></label>
+      <label class="field"><span>市区町村</span><input id="fCity" type="text" maxlength="20" autocomplete="off" placeholder="紋別市"></label>
+    </div>
+    <p class="hint">都道府県に寄付したときは、市区町村を空けておきます。</p>
+    <div class="quick" id="muniChips"></div>
+    <div class="two">
+      <label class="field"><span>寄付した日<em>必須</em></span><input id="fDate" type="date"></label>
+      <label class="field"><span>金額（円）<em>必須</em></span><input id="fAmt" type="text" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="10000"></label>
+    </div>
+    <p class="count-note" id="countNote" role="status"></p>
+    <fieldset class="chips-f">
+      <legend>返礼品の種類</legend>
+      <div class="chips" id="kindChips"></div>
+    </fieldset>
+    <label class="field" id="giftF"><span>返礼品</span><input id="fGift" type="text" maxlength="40" autocomplete="off" placeholder="ほたて 1kg"></label>
+    <fieldset class="checks">
+      <legend>届いた物・出した物</legend>
+      <label id="arrivedL"><input type="checkbox" id="fArrived"><span>返礼品が届いた</span></label>
+      <label><input type="checkbox" id="fReceipt"><span>受領証明書が届いた</span></label>
+      <label><input type="checkbox" id="fApplied"><span>ワンストップ特例の申請書を出した</span></label>
+    </fieldset>
+    <label class="field"><span>メモ</span><input id="fNote" type="text" maxlength="60" autocomplete="off" placeholder="申請はオンラインで済ませた"></label>
+    <p class="err" id="fErr" role="alert"></p>
+    <div class="dlg-acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="eCancel">キャンセル</button>
+    </div>
+    <button type="button" class="link-danger" id="eDel" hidden>この記録を消す</button>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>
