@@ -28,6 +28,7 @@ import secrets
 import sys
 import time
 import unicodedata
+import urllib.error
 import urllib.request
 from datetime import date
 from urllib.parse import quote
@@ -109,13 +110,17 @@ def post(text: str) -> None:
     missing = [n for n in names if not os.environ.get(n)]
     if missing:
         sys.exit(f"環境変数がない: {', '.join(missing)}")
-    keys = {n: os.environ[n] for n in names}
+    keys = {n: os.environ[n].strip() for n in names}  # 貼り付けで入った前後の空白・改行を取り除く
     req = urllib.request.Request(
         ENDPOINT, data=json.dumps({"text": text}).encode(), method="POST",
         headers={"Authorization": oauth1_header("POST", ENDPOINT, keys), "Content-Type": "application/json"},
     )
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        print(f"投稿しました（HTTP {resp.status}）")
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            print(f"投稿しました（HTTP {resp.status}）")
+    except urllib.error.HTTPError as e:
+        # X が返す理由（鍵そのものは含まれない）を記録に残して、原因を絞り込めるようにする
+        sys.exit(f"投稿できませんでした（HTTP {e.code}）: {e.read().decode(errors='replace')[:500]}")
 
 
 if __name__ == "__main__":
