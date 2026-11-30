@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Tests for x_daily_post.py. Run: python3 automation/test_x_daily_post.py"""
 import unittest
-from datetime import date
+from datetime import date, timedelta
+import x_daily_post
 
 from x_daily_post import MAX_WEIGHT, compose, weight
 
@@ -34,3 +35,19 @@ class ComposeTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SpotlightTest(unittest.TestCase):
+    def test_spotlight_rotates_by_date_and_fits(self):
+        import json as _j
+        apps = [_j.loads(p.read_text(encoding="utf-8")) for p in sorted(x_daily_post.APPS.glob("*.json"))]
+        hooks = _j.loads(x_daily_post.HOOKS.read_text(encoding="utf-8"))
+        seen = set()
+        for n in range(60):
+            day = date(2026, 12, 1) + timedelta(days=n)
+            text = x_daily_post.spotlight(apps, day, "https://ubugoe.jp", hooks)
+            self.assertIsNotNone(text)
+            self.assertLessEqual(x_daily_post.weight(text), x_daily_post.MAX_WEIGHT)
+            self.assertIn("https://ubugoe.jp/app-", text)
+            seen.add(text.split("https://ubugoe.jp/app-")[1].split()[0])
+        self.assertGreater(len(seen), 50)  # every live operator app comes round

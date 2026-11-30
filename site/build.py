@@ -30,6 +30,7 @@ from check_listing import CATEGORIES, COLOR_RE, PLATFORMS, check_icon, load_all
 
 HERE = pathlib.Path(__file__).resolve().parent
 SITE_NAME = "UBUGOE"
+CONTACT_EMAIL = "contact@ubugoe.jp"
 TAGLINE = "AIで作られたアプリが集まる場所"
 JST = timezone(timedelta(hours=9))
 RAIL_SIZE = 12        # listings in the home page's 新着 rail
@@ -547,7 +548,7 @@ def about_page(site: Site) -> str:
     </ul>
 
     <h2 id="report">通報・お問い合わせ</h2>
-    <p>問題のある掲載を見つけたら、{contact}からお知らせください。確認のうえ、すぐに掲載を取り下げます。窓口は GitHub にあり、書いた内容は公開されます。個人情報は書かないでください。</p>
+    <p>問題のある掲載を見つけたら、メール（<a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>）か、{contact}からお知らせください。確認のうえ、すぐに掲載を取り下げます。GitHub の窓口に書いた内容は公開されるので、個人情報は書かないでください。そのほかのお問い合わせも、同じメールで受け付けています。</p>
 
     <h2 id="terms">掲載規約</h2>
     <ol>

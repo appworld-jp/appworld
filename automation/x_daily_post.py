@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Post today's debuts to the UBUGOE X account (requirement FR-AUTO2).
 
+On a day with no debuts it posts one "app of the day" instead: the live
+listings take turns by date (no stored state), each with its hook line from
+automation/x_spotlight.json.
+
 Only our own account, only our own listings, one post per run: allowed under
 X's automation rules (the account must carry X's "Automated" label). It never
 searches, replies, likes, follows or sends DMs (prohibited for unsolicited use).
@@ -29,6 +33,7 @@ from datetime import date
 from urllib.parse import quote
 
 APPS = pathlib.Path(__file__).resolve().parent.parent / "site" / "apps"
+HOOKS = pathlib.Path(__file__).resolve().parent / "x_spotlight.json"
 ENDPOINT = "https://api.x.com/2/tweets"
 MAX_WEIGHT = 280      # X counts most CJK characters as 2 and every URL as 23
 URL_WEIGHT = 23
@@ -65,6 +70,21 @@ def compose(apps: list[dict], day: date, site_url: str) -> str | None:
     while weight(text) > MAX_WEIGHT and len(lines) > 1:  # "ほか◯件" may still overflow
         lines.pop(-2)
         text = "\n".join([head, *lines]) + tail
+    return text
+
+
+def spotlight(apps: list[dict], day: date, site_url: str, hooks: dict) -> str | None:
+    """One app of the day, chosen by date from the live listings that have a hook line."""
+    live = sorted((a for a in apps if a["launch_date"] <= day.isoformat() and not a.get("sample") and a["id"] in hooks),
+                  key=lambda a: a["id"])
+    if not live:
+        return None
+    a = live[day.toordinal() % len(live)]
+    url = f"{site_url.rstrip('/')}/app-{a['id']}"
+    parts = [hooks[a["id"]], "", f"{a['name']}：{a['tagline']}", "登録なし・無料で、ブラウザですぐ使えます。", url, "#UBUGOE"]
+    text = "\n".join(parts)
+    if weight(text) > MAX_WEIGHT:
+        text = "\n".join([hooks[a["id"]], "", f"{a['name']}：{a['tagline']}", url])
     return text
 
 
@@ -112,7 +132,10 @@ if __name__ == "__main__":
         apps = [{**a, "sample": False} for a in apps]
     text = compose(apps, args.today, args.site_url)
     if text is None:
-        print("今日のデビューはないので、投稿しない")
+        hooks = json.loads(HOOKS.read_text(encoding="utf-8")) if HOOKS.exists() else {}
+        text = spotlight(apps, args.today, args.site_url, hooks)
+    if text is None:
+        print("投稿することがないので、投稿しない")
         sys.exit(0)
     print(text)
     print(f"\n（長さ {weight(text)} / {MAX_WEIGHT}）")
