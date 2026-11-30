@@ -33,10 +33,6 @@ class ComposeTest(unittest.TestCase):
         self.assertEqual(weight("x https://example.jp/very/long/path"), 1 + 1 + 23)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class SpotlightTest(unittest.TestCase):
     def test_spotlight_rotates_by_date_and_fits(self):
         import json as _j
@@ -45,9 +41,26 @@ class SpotlightTest(unittest.TestCase):
         seen = set()
         for n in range(60):
             day = date(2026, 12, 1) + timedelta(days=n)
-            text = x_daily_post.spotlight(apps, day, "https://ubugoe.jp", hooks)
-            self.assertIsNotNone(text)
-            self.assertLessEqual(x_daily_post.weight(text), x_daily_post.MAX_WEIGHT)
-            self.assertIn("https://ubugoe.jp/app-", text)
-            seen.add(text.split("https://ubugoe.jp/app-")[1].split()[0])
+            for slot in (0, 1):  # 朝と夜
+                text = x_daily_post.spotlight(apps, day, "https://ubugoe.jp", hooks, slot)
+                self.assertIsNotNone(text)
+                self.assertLessEqual(x_daily_post.weight(text), x_daily_post.MAX_WEIGHT)
+                self.assertIn("https://ubugoe.jp/app-", text)
+                seen.add(text.split("https://ubugoe.jp/app-")[1].split()[0])
         self.assertGreater(len(seen), 50)  # every live operator app comes round
+
+    def test_morning_and_evening_differ_and_both_rotate(self):
+        import json as _j
+        apps = [_j.loads(p.read_text(encoding="utf-8")) for p in sorted(x_daily_post.APPS.glob("*.json"))]
+        hooks = _j.loads(x_daily_post.HOOKS.read_text(encoding="utf-8"))
+        seen = []
+        for n in range(30):
+            day = date(2026, 12, 1) + timedelta(days=n)
+            am, pm = (x_daily_post.spotlight(apps, day, "https://ubugoe.jp", hooks, s) for s in (0, 1))
+            self.assertNotEqual(am, pm)
+            seen += [am, pm]
+        self.assertEqual(len(set(seen[:56])), 56)  # 4週間で全部のアプリが一回ずつ出る
+
+
+if __name__ == "__main__":
+    unittest.main()

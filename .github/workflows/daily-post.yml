@@ -1,9 +1,11 @@
-# Posts today's debuts to X every morning. Does nothing until the owner sets
+# Posts to X twice a day: today's debuts (or an app of the day) in the morning,
+# another app of the day in the evening (D-030). Does nothing until the owner sets
 # the SITE_URL variable and the four X_* secrets in the repository settings.
 name: daily-x-post
 on:
   schedule:
-    - cron: "5 23 * * *"   # 08:05 JST every day
+    - cron: "5 23 * * *"   # 08:05 JST every day (morning)
+    - cron: "5 11 * * *"   # 20:05 JST every day (evening)
   workflow_dispatch: {}
 permissions:
   contents: read           # read-only: the job can't change the repository
@@ -21,4 +23,4 @@ jobs:
           X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
           X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
           TZ: Asia/Tokyo
-        run: python3 automation/x_daily_post.py --post --site-url "${{ vars.SITE_URL }}"
+        run: python3 automation/x_daily_post.py --post --slot auto --site-url "${{ vars.SITE_URL }}"

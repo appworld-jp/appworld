@@ -5,6 +5,10 @@ On a day with no debuts it posts one "app of the day" instead: the live
 listings take turns by date (no stored state), each with its hook line from
 automation/x_spotlight.json.
 
+Two runs a day (D-030): the morning run (slot 0) posts today's debuts, or an
+app of the day; the evening run (slot 1) always posts an app of the day, a
+different one from the morning's. --slot auto picks 1 from 15:00 local time.
+
 Only our own account, only our own listings, one post per run: allowed under
 X's automation rules (the account must carry X's "Automated" label). It never
 searches, replies, likes, follows or sends DMs (prohibited for unsolicited use).
@@ -74,13 +78,13 @@ def compose(apps: list[dict], day: date, site_url: str) -> str | None:
     return text
 
 
-def spotlight(apps: list[dict], day: date, site_url: str, hooks: dict) -> str | None:
+def spotlight(apps: list[dict], day: date, site_url: str, hooks: dict, slot: int = 0) -> str | None:
     """One app of the day, chosen by date from the live listings that have a hook line."""
     live = sorted((a for a in apps if a["launch_date"] <= day.isoformat() and not a.get("sample") and a["id"] in hooks),
                   key=lambda a: a["id"])
     if not live:
         return None
-    a = live[day.toordinal() % len(live)]
+    a = live[(day.toordinal() * 2 + slot) % len(live)]  # 朝と夜で別のアプリ、日ごとに順番に
     url = f"{site_url.rstrip('/')}/app-{a['id']}"
     parts = [hooks[a["id"]], "", f"{a['name']}：{a['tagline']}", "登録なし・無料で、ブラウザですぐ使えます。", url, "#UBUGOE"]
     text = "\n".join(parts)
@@ -127,6 +131,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--today", type=date.fromisoformat, default=date.today())
     ap.add_argument("--site-url", required=True)
+    ap.add_argument("--slot", default="0", choices=["0", "1", "auto"], help="0=朝（新着を優先）、1=夜（今日のアプリ）。auto は15時以降なら夜")
     ap.add_argument("--post", action="store_true", help="実際に投稿する（指定しなければ表示だけ）")
     ap.add_argument("--include-samples", action="store_true", help="試験用: サンプルも対象にする（投稿はしない）")
     args = ap.parse_args()
@@ -135,10 +140,11 @@ if __name__ == "__main__":
         if args.post:
             sys.exit("サンプルは投稿しない")
         apps = [{**a, "sample": False} for a in apps]
-    text = compose(apps, args.today, args.site_url)
+    slot = (1 if time.localtime().tm_hour >= 15 else 0) if args.slot == "auto" else int(args.slot)
+    text = compose(apps, args.today, args.site_url) if slot == 0 else None
     if text is None:
         hooks = json.loads(HOOKS.read_text(encoding="utf-8")) if HOOKS.exists() else {}
-        text = spotlight(apps, args.today, args.site_url, hooks)
+        text = spotlight(apps, args.today, args.site_url, hooks, slot)
     if text is None:
         print("投稿することがないので、投稿しない")
         sys.exit(0)
