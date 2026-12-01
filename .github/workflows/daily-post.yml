@@ -1,14 +1,29 @@
 # Posts to X twice a day: today's debuts (or an app of the day) in the morning,
 # another app of the day in the evening (D-030). Does nothing until the owner sets
 # the SITE_URL variable and the four X_* secrets in the repository settings.
+#
+# GitHub's scheduled runs can be late or dropped (the evening run on 2026-11-30
+# never fired), so each slot has a backup time. automation/x_slot_guard.py picks
+# the slot from the cron that fired, skips a run that is far too late, and skips
+# a backup when that slot already posted today. It only reads the Actions log.
 name: daily-x-post
+run-name: daily-x-post slot ${{ (github.event.schedule == '5 11 * * *' || github.event.schedule == '35 12 * * *' || inputs.slot == '1') && '1' || '0' }}
 on:
   schedule:
-    - cron: "5 23 * * *"   # 08:05 JST every day (morning)
-    - cron: "5 11 * * *"   # 20:05 JST every day (evening)
-  workflow_dispatch: {}
+    - cron: "5 23 * * *"    # 08:05 JST morning
+    - cron: "35 0 * * *"    # 09:35 JST morning (backup)
+    - cron: "5 11 * * *"    # 20:05 JST evening
+    - cron: "35 12 * * *"   # 21:35 JST evening (backup)
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "0 = 朝（新着を優先）、1 = 夜（今日のアプリ）"
+        type: choice
+        options: ["0", "1"]
+        default: "0"
 permissions:
   contents: read           # read-only: the job can't change the repository
+  actions: read            # the guard reads this workflow's earlier runs
 jobs:
   post:
     if: vars.SITE_URL != ''
@@ -16,11 +31,19 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Post today's debuts
+      - name: Decide the slot
+        id: guard
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SCHEDULE: ${{ github.event.schedule }}
+          INPUT_SLOT: ${{ inputs.slot }}
+        run: python3 automation/x_slot_guard.py
+      - name: Post to X
+        if: steps.guard.outputs.go == 'yes'
         env:
           X_API_KEY: ${{ secrets.X_API_KEY }}
           X_API_SECRET: ${{ secrets.X_API_SECRET }}
           X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
           X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
           TZ: Asia/Tokyo
-        run: python3 automation/x_daily_post.py --post --slot auto --site-url "${{ vars.SITE_URL }}"
+        run: python3 automation/x_daily_post.py --post --slot "${{ steps.guard.outputs.slot }}" --site-url "${{ vars.SITE_URL }}"
