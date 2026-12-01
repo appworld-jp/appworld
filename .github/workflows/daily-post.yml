@@ -2,18 +2,17 @@
 # another app of the day in the evening (D-030). Does nothing until the owner sets
 # the SITE_URL variable and the four X_* secrets in the repository settings.
 #
-# GitHub's scheduled runs can be late or dropped (the evening run on 2026-11-30
-# never fired), so each slot has a backup time. automation/x_slot_guard.py picks
-# the slot from the cron that fired, skips a run that is far too late, and skips
-# a backup when that slot already posted today. It only reads the Actions log.
+# GitHub's scheduled runs can be very late or dropped (the evening run on
+# 2026-11-30 never fired; on 12-01 a morning run came 12 hours late). So the
+# workflow wakes every 20 minutes and automation/x_slot_guard.py decides from
+# the current time: 8-20 JST is the morning slot, 20-24 the evening slot, and a
+# slot posts only once a day (it reads this workflow's own run log). Runs are
+# serialized with concurrency so two runs never post the same slot.
 name: daily-x-post
-run-name: daily-x-post slot ${{ (github.event.schedule == '5 11 * * *' || github.event.schedule == '35 12 * * *' || inputs.slot == '1') && '1' || '0' }}
+run-name: daily-x-post ${{ (github.event_name == 'workflow_dispatch' && inputs.text != '') && 'お知らせ' || 'auto' }}
 on:
   schedule:
-    - cron: "5 23 * * *"    # 08:05 JST morning
-    - cron: "35 0 * * *"    # 09:35 JST morning (backup)
-    - cron: "5 11 * * *"    # 20:05 JST evening
-    - cron: "35 12 * * *"   # 21:35 JST evening (backup)
+    - cron: "7,27,47 * * * *"   # every 20 minutes; the guard posts at most once per slot
   workflow_dispatch:
     inputs:
       slot:
@@ -25,6 +24,9 @@ on:
         description: "お知らせを1回だけ投稿するときの本文（空なら、選んだ回の通常の投稿）。改行は \\n と書く"
         type: string
         default: ""
+concurrency:
+  group: daily-x-post
+  cancel-in-progress: false
 permissions:
   contents: read           # read-only: the job can't change the repository
   actions: read            # the guard reads this workflow's earlier runs
@@ -39,7 +41,7 @@ jobs:
         id: guard
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          SCHEDULE: ${{ github.event.schedule }}
+          EVENT: ${{ github.event_name }}
           INPUT_SLOT: ${{ inputs.slot }}
         run: python3 automation/x_slot_guard.py
       - name: Post to X
