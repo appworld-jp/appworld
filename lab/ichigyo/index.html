@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>一行日記</title>
+<meta name="description" content="1日1行だけ書く日記。気分を色で残し、去年や一昨年の同じ日に書いた1行を並べて読めます。">
+<meta name="theme-color" content="#2F3A63">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="一行日記">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="hd">
+  <a class="back" href="../">UBUGOE Lab</a>
+  <h1>一行日記</h1>
+  <p class="lead">1日1行だけ。去年の今日の自分と並べて読めます。</p>
+</header>
+
+<main class="wrap">
+  <nav class="daynav" aria-label="日付">
+    <button type="button" class="nav-b" id="dPrev" aria-label="前の日">‹</button>
+    <div class="day-c">
+      <p class="day" id="dayLabel" aria-live="polite"></p>
+      <div class="day-tools">
+        <button type="button" class="link small" id="toToday" hidden>今日へ</button>
+        <label class="pick-day"><span>日付を選ぶ</span><input type="date" id="dayInput"></label>
+      </div>
+    </div>
+    <button type="button" class="nav-b" id="dNext" aria-label="次の日">›</button>
+  </nav>
+
+  <section class="page" aria-labelledby="writeH">
+    <h2 id="writeH" class="sr">この日の1行</h2>
+    <form id="wForm" class="w-form" novalidate>
+      <label class="sr" for="line">この日の1行</label>
+      <div class="line-box">
+        <textarea id="line" rows="2" maxlength="60" enterkeyhint="done" autocomplete="off" placeholder="駅前のパン屋で、焼きたてのメロンパンを買った。"></textarea>
+        <span class="count" id="count" aria-hidden="true">0/60</span>
+      </div>
+      <p class="err" id="wErr" role="alert"></p>
+      <fieldset class="moods-f">
+        <legend>気分の色</legend>
+        <div class="moods" id="moods"></div>
+      </fieldset>
+      <div class="w-acts">
+        <button type="submit" class="btn" id="saveBtn">書く</button>
+        <button type="button" class="link danger" id="delBtn" hidden>この日を消す</button>
+      </div>
+      <p class="saved" id="savedMsg" role="status"></p>
+    </form>
+  </section>
+
+  <section class="years" aria-labelledby="yH">
+    <h2 id="yH" class="sec-h"></h2>
+    <ol class="ylist" id="yList"></ol>
+    <div class="empty" id="yEmpty" hidden>
+      <p class="empty-h" id="yEmptyH">去年の今日の1行は、まだありません。</p>
+      <p id="yEmptyP">書き続けると、1年後からこの下に「去年の今日」が並びます。</p>
+      <button type="button" class="btn ghost" id="sampleBtn">例を見る</button>
+    </div>
+    <p class="sample-bar" id="sampleBar" hidden>例を表示しています。<button type="button" class="link" id="clearSample">例を消す</button></p>
+    <aside class="picks" id="picks" hidden aria-labelledby="pkH">
+      <h2 id="pkH">あると便利なもの</h2>
+      <ul id="pickList"></ul>
+      <p class="pk-note">リンクから買うと、運営に紹介料が入ることがあります。</p>
+    </aside>
+  </section>
+
+  <section class="cal" aria-labelledby="calH">
+    <div class="cal-top">
+      <button type="button" class="nav-b sm" id="mPrev" aria-label="前の月">‹</button>
+      <h2 id="calH" class="sec-h"></h2>
+      <button type="button" class="nav-b sm" id="mNext" aria-label="次の月">›</button>
+    </div>
+    <div class="dow" aria-hidden="true"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+    <div class="grid" id="grid"></div>
+    <p class="cal-sum" id="calSum" aria-live="polite"></p>
+    <ul class="legend" id="legend"></ul>
+  </section>
+
+  <section class="find" aria-labelledby="fH">
+    <h2 id="fH" class="sec-h">ことばで探す</h2>
+    <label class="field"><span class="sr">探すことば</span><input type="search" id="q" maxlength="30" autocomplete="off" placeholder="メロンパン"></label>
+    <p class="f-sum" id="fSum" aria-live="polite"></p>
+    <ul class="flist" id="fList"></ul>
+  </section>
+
+  <details class="box">
+    <summary>データの引っ越し</summary>
+    <p>日記はこの端末のブラウザにだけあります。機種変更のときは、ファイルに書き出して新しい端末で読み込んでください。</p>
+    <div class="row">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <footer class="foot">
+    <p>日記と気分の色は、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>

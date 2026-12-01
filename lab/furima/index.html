@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>フリマ出品帳</title>
+<meta name="description" content="フリマアプリに出品した物と値段、売れた日、手数料と送料を引いて手元に残る額、発送が済んだかを記録します。月ごと・年ごとの売れた合計もわかります。">
+<meta name="theme-color" content="#D9482B">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="フリマ出品帳">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="hd">
+  <a class="back" href="../">UBUGOE Lab</a>
+  <h1><span class="h1-tag" aria-hidden="true"></span>フリマ出品帳</h1>
+  <p class="lead">出品した物と、売れたら手元に残る額を記録します。</p>
+</header>
+
+<main class="wrap">
+  <section class="sum" aria-labelledby="sumH">
+    <div class="sum-top">
+      <h2 id="sumH" class="sum-h">売れた分</h2>
+      <div class="per" role="group" aria-label="期間">
+        <button type="button" class="per-b" id="pPrev" aria-label="前へ">‹</button>
+        <p class="per-l" id="pLabel" aria-live="polite"></p>
+        <button type="button" class="per-b" id="pNext" aria-label="次へ">›</button>
+      </div>
+      <div class="mode" role="group" aria-label="まとめ方">
+        <button type="button" class="mode-b" data-mode="m" aria-pressed="true">月</button>
+        <button type="button" class="mode-b" data-mode="y" aria-pressed="false">年</button>
+      </div>
+    </div>
+    <div class="sum-net">
+      <small>手元に残った額</small>
+      <b id="sNet">0円</b>
+    </div>
+    <dl class="sum-dl" aria-live="polite">
+      <div><dt>売れた</dt><dd id="sCount">0件</dd></div>
+      <div><dt>売上</dt><dd id="sSales">0円</dd></div>
+      <div><dt>手数料</dt><dd id="sFee">0円</dd></div>
+      <div><dt>送料など</dt><dd id="sShip">0円</dd></div>
+    </dl>
+  </section>
+
+  <button type="button" class="btn big" id="addBtn">＋ 出品を記録</button>
+
+  <section class="start" id="start" hidden>
+    <p class="start-h">出品した物を入れておくと、売れたときに手元に残る額がすぐわかります。</p>
+    <p>値段と手数料の率、送料を入れるだけ。売れたら「売れた」、送ったら「発送した」を押します。</p>
+    <button type="button" class="btn ghost" id="sampleBtn">例を見る</button>
+  </section>
+  <p class="sample-bar" id="sampleBar" hidden>例を表示しています。<button type="button" class="link" id="clearSample">例を消す</button></p>
+
+  <nav class="tabs" id="tabs" aria-label="表示">
+    <button type="button" class="tab" data-tab="on" aria-pressed="true">出品中<span id="cOn"></span></button>
+    <button type="button" class="tab" data-tab="ship" aria-pressed="false">発送まだ<span id="cShip"></span></button>
+    <button type="button" class="tab" data-tab="done" aria-pressed="false">取引済み<span id="cDone"></span></button>
+  </nav>
+
+  <section class="list-sec" aria-live="polite">
+    <p class="sub-note" id="listNote" hidden></p>
+    <p class="empty" id="listEmpty" hidden></p>
+    <ul class="tags" id="list"></ul>
+  </section>
+
+  <aside class="picks" id="picks" hidden aria-labelledby="pkH">
+    <h2 id="pkH">あると便利なもの</h2>
+    <ul id="pickList"></ul>
+    <p class="pk-note">リンクから買うと、運営に紹介料が入ることがあります。</p>
+  </aside>
+
+  <p class="tax">税金がかかるかどうかは、このアプリでは判断しません。気になるときは税務署や税理士に相談してください。手数料は1円未満を切り捨てて計算しています。実際の額は、各アプリの取引画面で確かめてください。</p>
+
+  <details class="box">
+    <summary>データの引っ越し</summary>
+    <p>記録はこの端末のブラウザにだけあります。機種変更のときは、ファイルに書き出して新しい端末で読み込んでください。</p>
+    <div class="row">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <footer class="foot">
+    <p>出品の記録は、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<dialog id="eDlg" class="dlg" aria-labelledby="eH">
+  <form class="d-in" id="eForm" novalidate>
+    <h2 id="eH">出品を記録</h2>
+    <label class="field"><span>品名</span><input id="eName" type="text" maxlength="40" autocomplete="off" placeholder="ニット（ベージュ・M）"></label>
+    <fieldset class="seg-f">
+      <legend>どこに出品？</legend>
+      <div class="chips" id="whereChips"></div>
+    </fieldset>
+    <div class="two">
+      <label class="field"><span>値段（円）</span><input id="ePrice" type="text" inputmode="numeric" autocomplete="off" placeholder="2500"></label>
+      <label class="field"><span>手数料の率（%）</span><input id="eRate" type="text" inputmode="decimal" autocomplete="off" placeholder="10"></label>
+    </div>
+    <p class="field-note" id="rateNote">率は出品先の案内で確かめてください。</p>
+    <div class="two">
+      <label class="field"><span>送料（円・出品者もち）</span><input id="eShip" type="text" inputmode="numeric" autocomplete="off" placeholder="210"></label>
+      <label class="field"><span>梱包材など（円）</span><input id="ePack" type="text" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+    </div>
+    <fieldset class="seg-f">
+      <legend>送り方（なくてもかまいません）</legend>
+      <div class="chips" id="howChips"></div>
+    </fieldset>
+    <label class="field"><span>出品した日</span><input id="eListed" type="date"></label>
+    <div class="sold-f" id="soldF" hidden>
+      <label class="field"><span>売れた日</span><input id="eSold" type="date"></label>
+      <label class="field"><span>発送した日（まだなら空）</span><input id="eShipped" type="date"></label>
+    </div>
+    <label class="field"><span>メモ</span><input id="eMemo" type="text" maxlength="60" autocomplete="off" placeholder="袖に小さな毛玉あり"></label>
+    <div class="calc" id="eCalc" aria-live="polite"></div>
+    <p class="err" id="eErr" role="alert"></p>
+    <div class="acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="eCancel">キャンセル</button>
+      <button class="link danger" type="button" id="eDel" hidden>削除</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="sDlg" class="dlg" aria-labelledby="sH">
+  <form class="d-in" id="sForm" novalidate>
+    <h2 id="sH">売れた！</h2>
+    <p class="s-name" id="sName"></p>
+    <div class="two">
+      <label class="field"><span>売れた値段（円）</span><input id="sPrice" type="text" inputmode="numeric" autocomplete="off"></label>
+      <label class="field"><span>売れた日</span><input id="sDate" type="date"></label>
+    </div>
+    <div class="two">
+      <label class="field"><span>手数料の率（%）</span><input id="sRate" type="text" inputmode="decimal" autocomplete="off" placeholder="10"></label>
+      <label class="field"><span>送料（円）</span><input id="sShip" type="text" inputmode="numeric" autocomplete="off" placeholder="210"></label>
+    </div>
+    <div class="calc" id="sCalc" aria-live="polite"></div>
+    <p class="err" id="sErr" role="alert"></p>
+    <div class="acts">
+      <button class="btn" type="submit">売れたにする</button>
+      <button class="btn ghost" type="button" id="sCancel">キャンセル</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>

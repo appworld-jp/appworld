@@ -1,0 +1,18 @@
+{
+  "id": "ichigyo",
+  "name": "一行日記",
+  "tagline": "1日1行だけ書いて、去年の今日と並べて読める日記",
+  "description": "1日に1行（60文字まで）だけ書く日記です。その日の気分を色で選べて、自分の言葉の気分も足せます。去年や一昨年の同じ日に書いた1行が下に並ぶので、続けるほど読み返すのが楽しくなります。月ごとのカレンダーは気分の色で塗られ、書いた日数と続いている日数がわかります。前の日に戻って書き足したり、ことばで過去の1行を探したりもできます。日記はこの端末にだけ保存され、ファイルに書き出して新しい端末へ移せます。",
+  "platform": "web",
+  "category": "lifestyle",
+  "ai_tools": [
+    "Claude Code"
+  ],
+  "maker_name": "UBUGOE Lab（運営）",
+  "url": "https://lab.ubugoe.jp/ichigyo/",
+  "launch_date": "2026-12-01",
+  "beta": false,
+  "operator": true,
+  "color": "#2F3A63",
+  "icon": true
+}

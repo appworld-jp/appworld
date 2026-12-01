@@ -1,0 +1,38 @@
+{
+  "name": "家族のサイズ帳",
+  "short_name": "家族のサイズ帳",
+  "description": "家族ごとに服・靴・下着・帽子などのサイズと測った日を残せます。子どもの前のサイズも並ぶので、ネットで買う前にさっと確かめられます。",
+  "lang": "ja",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#9C4F7A",
+  "theme_color": "#9C4F7A",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

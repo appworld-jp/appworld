@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>検針メモ</title>
+<meta name="description" content="電気・ガス・水道の毎月の使用量と請求額を記録して、去年の同じ月とくらべられます。検針票や明細の数字を写すだけで、グラフで移り変わりが見えます。">
+<meta name="theme-color" content="#33414A">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="検針メモ">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="top">
+  <div class="top-in">
+    <a class="back" href="../">UBUGOE Lab</a>
+    <h1><span class="h-mark" aria-hidden="true">0128</span>検針メモ</h1>
+    <p class="lead">電気・ガス・水道の使った量と請求額を、去年の同じ月とくらべられます。</p>
+    <button type="button" class="add" id="addBtn">記録する</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="kinds" id="kindTabs" aria-label="種類を切り替える"></nav>
+
+  <section class="empty" id="empty" hidden>
+    <svg viewBox="0 0 200 96" width="200" height="96" aria-hidden="true">
+      <rect x="10" y="10" width="180" height="76" rx="14" class="e-body"/>
+      <rect x="26" y="26" width="148" height="34" rx="6" class="e-lcd"/>
+      <g class="e-dg"><rect x="34" y="32" width="24" height="22" rx="3"/><rect x="64" y="32" width="24" height="22" rx="3"/><rect x="94" y="32" width="24" height="22" rx="3"/><rect x="124" y="32" width="24" height="22" rx="3" class="e-hot"/></g>
+      <path d="M30 72h40" class="e-ln"/>
+    </svg>
+    <p class="empty-h" id="emptyH">検針票や明細の数字を、月ごとに写してください。</p>
+    <p id="emptyP">1年たつと、去年の同じ月とくらべられます。</p>
+    <div class="row-btns center"><button type="button" class="btn ghost" id="sampleBtn">例を見る</button></div>
+  </section>
+
+  <div class="sample-bar" id="sampleBar" hidden>
+    <p>例の記録です（数字は作り物）。</p>
+    <button type="button" class="btn ghost small" id="clearSample">例を消す</button>
+  </div>
+
+  <section class="now" id="now" hidden aria-live="polite">
+    <div class="now-h">
+      <p class="now-m" id="nowM"></p>
+      <button type="button" class="btn ghost small" id="nowEdit">直す</button>
+    </div>
+    <div class="lcds">
+      <div class="lcd"><small>使用量</small><p><b id="nowUse"></b><span id="nowUnit"></span></p></div>
+      <div class="lcd"><small>請求額</small><p><b id="nowBill"></b><span>円</span></p></div>
+    </div>
+    <div class="cmp" id="cmp"></div>
+  </section>
+
+  <section class="chart" id="chart" hidden aria-labelledby="chartH">
+    <div class="chart-h">
+      <h2 id="chartH">この1年</h2>
+      <div class="seg" role="radiogroup" aria-label="グラフに出す数字">
+        <label><input type="radio" name="metric" value="use" checked><span>使用量</span></label>
+        <label><input type="radio" name="metric" value="bill"><span>請求額</span></label>
+      </div>
+    </div>
+    <div class="legend"><span class="lg-now">今年</span><span class="lg-prev">去年の同じ月</span></div>
+    <div class="svg-box" id="svgBox"></div>
+    <p class="chart-note" id="chartNote"></p>
+  </section>
+
+  <aside class="picks" id="picks" hidden></aside>
+
+  <section class="year" id="yearSec" hidden aria-labelledby="yearH">
+    <h2 id="yearH" class="sr">年の合計</h2>
+    <div class="year-c" id="yearSum"></div>
+  </section>
+
+  <section class="table" id="tableSec" hidden aria-labelledby="tableH">
+    <div class="tbl-h">
+      <h2 id="tableH">記録</h2>
+      <div class="yr-nav">
+        <button type="button" class="yr-b" id="yPrev" aria-label="前の年">‹</button>
+        <span id="yLabel" aria-live="polite"></span>
+        <button type="button" class="yr-b" id="yNext" aria-label="次の年">›</button>
+      </div>
+    </div>
+    <ol class="rows" id="rows"></ol>
+  </section>
+
+  <details class="memo">
+    <summary>記録のしかた</summary>
+    <ul>
+      <li>検針票（使用量のお知らせ）や、電気・ガス・水道の会社のサイトにある明細の数字を、そのまま写します。</li>
+      <li>「何月分」は、検針票や明細に書いてある月に合わせます。毎回同じ決め方にすると、くらべやすくなります。</li>
+      <li>水道のように2か月に1回の請求は、「2か月分」に印をつけます。去年の同じ月とくらべるときも、同じ2か月分どうしでくらべます。</li>
+      <li>単価の計算はしません。請求額は、明細に書いてある額をそのまま入れてください。</li>
+    </ul>
+  </details>
+
+  <details class="move">
+    <summary>データの引っ越し</summary>
+    <p>記録はこの端末にだけあります。機種変更のときは、ファイルに書き出して、新しい端末で読み込みます。</p>
+    <div class="row-btns">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <footer class="foot">
+    <p>検針の記録は、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<dialog id="edit" class="dlg" aria-labelledby="eH">
+  <form id="form" class="dlg-in" novalidate>
+    <h2 id="eH">記録する</h2>
+    <p class="safe">お客さま番号や住所は入れないでください。使用量と金額だけで十分です。</p>
+    <fieldset>
+      <legend>種類</legend>
+      <div class="chips" id="kindChips"></div>
+    </fieldset>
+    <div class="field">
+      <span class="f-l" id="ymL">何月分</span>
+      <div class="ym" role="group" aria-labelledby="ymL">
+        <select id="fY" aria-label="年"></select>
+        <select id="fM" aria-label="月"></select>
+      </div>
+      <div class="quick" id="ymChips"></div>
+      <label class="check"><input type="checkbox" id="fTwo"><span>2か月分の請求</span></label>
+    </div>
+    <div class="two">
+      <label class="field"><span>使用量</span><span class="num"><input id="fUse" type="text" inputmode="decimal" maxlength="10" autocomplete="off" placeholder="286"><i id="fUnitTxt" aria-hidden="true">kWh</i></span></label>
+      <label class="field"><span>請求額</span><span class="num"><input id="fBill" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="8,420"><i aria-hidden="true">円</i></span></label>
+    </div>
+    <label class="field" id="unitF" hidden><span>使用量の単位</span><select id="fUnit"></select></label>
+    <label class="field"><span>メモ</span><input id="fNote" type="text" maxlength="30" autocomplete="off" placeholder="エアコンを使い始めた"></label>
+    <p class="err" id="fErr" role="alert"></p>
+    <div class="dlg-acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="eCancel">キャンセル</button>
+    </div>
+    <div class="dlg-more" id="eMore" hidden>
+      <button type="button" class="link-danger" id="eDel">この記録を消す</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>給与明細メモ</title>
+<meta name="description" content="毎月の給与明細から、総支給・控除・手取りを書き写しておくメモ。1年の合計と、月ごとの移り変わり、去年の同じ月との違いがわかります。税や社会保険の計算はしません。">
+<meta name="theme-color" content="#F4EFE4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1D1A16" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="給与明細メモ">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="hd">
+  <a class="back" href="../">UBUGOE Lab</a>
+  <div class="hd-main">
+    <h1><span class="hd-no" aria-hidden="true">No.</span>給与明細メモ</h1>
+    <p class="lead">明細の数字を写しておけば、1年でいくらもらって、いくら引かれたかがわかります。</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="years" aria-label="年">
+    <button type="button" class="yb" id="yPrev" aria-label="前の年">‹</button>
+    <p class="yl" id="yLabel" aria-live="polite"></p>
+    <button type="button" class="yb" id="yNext" aria-label="次の年">›</button>
+  </nav>
+
+  <section class="slip total" aria-labelledby="totH">
+    <h2 id="totH" class="slip-h"><span id="totYear"></span>の合計</h2>
+    <dl class="tot">
+      <div class="t-gross"><dt>総支給</dt><dd id="tGross">0円</dd><dd class="t-diff" id="dGross"></dd></div>
+      <div class="t-ded"><dt>控除</dt><dd id="tDed">0円</dd><dd class="t-diff" id="dDed"></dd></div>
+      <div class="t-net"><dt>手取り</dt><dd id="tNet">0円</dd><dd class="t-diff" id="dNet"></dd></div>
+    </dl>
+    <p class="tot-n" id="totN"></p>
+  </section>
+
+  <section class="slip chart-box" id="chartBox" hidden aria-labelledby="chH">
+    <h2 id="chH" class="slip-h">月ごとの移り変わり</h2>
+    <div class="legend"><span class="lg-net">手取り</span><span class="lg-ded">控除</span></div>
+    <svg id="chart" class="chart" viewBox="0 0 360 180" role="img" aria-labelledby="chDesc"><desc id="chDesc">月ごとの手取りと控除の棒グラフ</desc></svg>
+    <p class="chart-note">1月〜12月に支給された分です。賞与も同じ月に足しています。</p>
+  </section>
+
+  <section class="slip" id="dedBox" hidden aria-labelledby="dbH">
+    <h2 id="dbH" class="slip-h">控除の内わけ（この年の合計）</h2>
+    <ul class="dlist" id="dedList"></ul>
+  </section>
+
+  <section class="months" aria-labelledby="mH">
+    <div class="m-hd">
+      <h2 id="mH">明細</h2>
+      <button type="button" class="btn" id="addBtn">明細を追加</button>
+    </div>
+    <div class="empty" id="empty" hidden>
+      <svg viewBox="0 0 120 84" aria-hidden="true"><rect x="22" y="6" width="76" height="72" rx="4" class="e-p"/><path d="M34 22h52M34 34h30M34 46h40M34 62h52" class="e-l"/><path d="M22 70h76" class="e-cut"/></svg>
+      <p class="empty-h" id="emptyH">給与明細の数字を、1か月分入れてみてください。</p>
+      <p id="emptyP">総支給と手取り、控除を写すと、年の合計と月ごとの移り変わりがここに出ます。</p>
+      <div class="row center" id="emptyActs"><button type="button" class="btn" id="firstBtn">明細を追加</button><button type="button" class="btn ghost" id="sampleBtn">例を見る</button></div>
+    </div>
+    <p class="sample-bar" id="sampleBar" hidden>例を表示しています。<button type="button" class="link" id="clearSample">例を消す</button></p>
+    <ol class="mlist" id="mlist"></ol>
+    <p class="hint" id="mHint" hidden>明細を押すと直せます。</p>
+  </section>
+
+  <aside class="picks" id="picks" hidden aria-labelledby="pkH">
+    <h2 id="pkH">あると便利なもの</h2>
+    <ul id="pickList"></ul>
+    <p class="pk-note">リンクから買うと、運営に紹介料が入ることがあります。</p>
+  </aside>
+
+  <p class="care">このメモは明細の数字を写して足すだけです。税金や社会保険料が正しいかどうかの計算や判断はしません。気になるときは、勤め先の担当者や税務署、年金事務所などに相談してください。</p>
+
+  <details class="box">
+    <summary>データの引っ越し</summary>
+    <p>記録はこの端末のブラウザにだけあります。機種変更のときは、ファイルに書き出して新しい端末で読み込んでください。表計算ソフトで見たいときは CSV でも書き出せます。</p>
+    <div class="row">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+      <button type="button" class="btn ghost small" id="csvBtn">CSV で書き出す</button>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <footer class="foot">
+    <p>給与明細のメモは、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<dialog id="dlg" class="dlg" aria-labelledby="fH">
+  <form class="d-in" id="form" novalidate>
+    <h2 id="fH">明細を追加</h2>
+    <div class="two">
+      <label class="field"><span>支給された月</span><input id="fYm" type="month" min="1990-01" max="2200-12"></label>
+    </div>
+    <fieldset class="seg-f">
+      <legend>種類</legend>
+      <div class="chips" id="kindChips"></div>
+    </fieldset>
+    <label class="field big"><span>総支給額（円）</span><input id="fGross" type="text" inputmode="numeric" autocomplete="off" placeholder="285,000"></label>
+
+    <fieldset class="seg-f ded-f">
+      <legend>控除（明細に書いてある項目と金額）</legend>
+      <ul class="drows" id="drows"></ul>
+      <p class="d-add-h">項目を足す</p>
+      <div class="chips add" id="dedChips"></div>
+      <button type="button" class="link" id="copyDed" hidden>前回の控除を写す</button>
+    </fieldset>
+
+    <label class="field big"><span>差引支給額・手取り（円）</span><input id="fNet" type="text" inputmode="numeric" autocomplete="off" placeholder="228,000"></label>
+    <p class="calc" id="calc" aria-live="polite"></p>
+    <button type="button" class="link" id="fillNet" hidden>総支給 − 控除を入れる</button>
+    <label class="field"><span>メモ</span><input id="fMemo" type="text" maxlength="60" autocomplete="off" placeholder="残業が多かった月"></label>
+    <p class="err" id="fErr" role="alert"></p>
+    <div class="acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="fCancel">やめる</button>
+      <button class="link danger" type="button" id="fDel" hidden>削除</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>

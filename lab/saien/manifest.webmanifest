@@ -1,0 +1,38 @@
+{
+  "name": "菜園ノート",
+  "short_name": "菜園ノート",
+  "description": "家庭菜園で育てている野菜ごとに、植えた日、追肥や芽かきなどの作業、収穫を記録します。次にやる作業を予定に入れて、カレンダーで見られます。",
+  "lang": "ja",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#4A3726",
+  "theme_color": "#4A3726",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

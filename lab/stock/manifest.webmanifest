@@ -1,0 +1,38 @@
+{
+  "name": "日用品のストック帳",
+  "short_name": "日用品のストック帳",
+  "description": "トイレットペーパーや洗剤など、家にある日用品の数を書いておくと、なくなりそうな物から順に並びます。使うペースを入れると、なくなる日の目安もわかり、買う物をまとめてコピーできます。",
+  "lang": "ja",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#3A3128",
+  "theme_color": "#3A3128",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

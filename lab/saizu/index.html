@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>家族のサイズ帳</title>
+<meta name="description" content="家族ごとに服・靴・下着・帽子などのサイズと測った日を残せます。子どもの前のサイズも並ぶので、ネットで買う前にさっと確かめられます。">
+<meta name="theme-color" content="#9C4F7A">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="家族のサイズ帳">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="hd">
+  <a class="back" href="../">UBUGOE Lab</a>
+  <h1>家族のサイズ帳</h1>
+  <p class="lead">服や靴のサイズを家族ごとに残しておけば、ネットで買う前に迷いません。</p>
+</header>
+
+<main class="wrap">
+  <nav class="ppl" aria-label="家族">
+    <div class="ppl-in" id="ppl"></div>
+  </nav>
+
+  <section class="start" id="start" hidden aria-labelledby="startH">
+    <h2 id="startH">まず、家族の名前を入れてください</h2>
+    <p>呼び名でかまいません。あとから何人でも足せます。</p>
+    <form class="start-f" id="startForm" novalidate>
+      <label class="field"><span class="sr">名前</span><input id="startName" type="text" maxlength="12" autocomplete="off" placeholder="はると"></label>
+      <button type="submit" class="btn">追加</button>
+    </form>
+    <p class="err" id="startErr" role="alert"></p>
+    <p class="or">または <button type="button" class="link" id="sampleBtn">例を見る</button></p>
+  </section>
+
+  <p class="sample-bar" id="sampleBar" hidden>例を表示しています。<button type="button" class="link" id="clearSample">例を消す</button></p>
+
+  <section id="personView" hidden aria-labelledby="pvH">
+    <div class="pv-top">
+      <h2 id="pvH"></h2>
+      <button type="button" class="link" id="editPerson">名前を直す</button>
+    </div>
+    <div class="empty" id="pvEmpty" hidden>
+      <p class="empty-h">まだサイズがありません。</p>
+      <p>服や靴のサイズを入れると、ここにタグのように並びます。</p>
+    </div>
+    <ul class="tags" id="tags"></ul>
+    <button type="button" class="btn wide" id="addRec">サイズを記録</button>
+  </section>
+
+  <section id="allView" hidden aria-labelledby="avH">
+    <div class="pv-top">
+      <h2 id="avH">みんなのサイズ</h2>
+      <button type="button" class="btn ghost small" id="copyBtn">文字でコピー</button>
+    </div>
+    <p class="msg" id="copyMsg" role="status"></p>
+    <textarea class="copy-area" id="copyArea" readonly hidden aria-label="コピー用の文字"></textarea>
+    <div id="allList"></div>
+  </section>
+
+  <aside class="picks" id="picks" hidden aria-labelledby="pkH">
+    <h2 id="pkH">あると便利なもの</h2>
+    <ul id="pickList"></ul>
+    <p class="pk-note">リンクから買うと、運営に紹介料が入ることがあります。</p>
+  </aside>
+
+  <p class="care">サイズの表し方はお店やメーカーで違います。買う前に、お店のサイズ表もあわせて見てください。</p>
+
+  <details class="box">
+    <summary>データの引っ越し</summary>
+    <p>記録はこの端末のブラウザにだけあります。機種変更のときは、ファイルに書き出して新しい端末で読み込んでください。</p>
+    <div class="row">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <footer class="foot">
+    <p>家族の名前とサイズは、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<dialog id="pDlg" class="dlg" aria-labelledby="pH">
+  <form class="d-in" id="pForm" novalidate>
+    <h2 id="pH">家族を追加</h2>
+    <label class="field"><span>名前</span><input id="pName" type="text" maxlength="12" autocomplete="off" placeholder="パパ"></label>
+    <p class="err" id="pErr" role="alert"></p>
+    <div class="acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="pCancel">キャンセル</button>
+      <button class="link danger" type="button" id="pDel" hidden>この人を消す</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="rDlg" class="dlg" aria-labelledby="rH">
+  <form class="d-in" id="rForm" novalidate>
+    <h2 id="rH">サイズを記録</h2>
+    <fieldset class="seg-f">
+      <legend>なんのサイズ</legend>
+      <div class="chips" id="itemChips"></div>
+    </fieldset>
+    <p class="err" id="iErr" role="alert"></p>
+    <label class="field"><span>サイズ</span><input id="rVal" type="text" maxlength="20" autocomplete="off" placeholder="110"></label>
+    <p class="prev" id="rPrev" role="status"></p>
+    <p class="err" id="vErr" role="alert"></p>
+    <label class="field"><span>測った日・買った日</span><input id="rDate" type="date"></label>
+    <label class="field"><span>メモ（お店、ブランド、ゆったりめ など）</span><input id="rMemo" type="text" maxlength="40" autocomplete="off" placeholder="このお店のは小さめ"></label>
+    <div class="acts">
+      <button class="btn" type="submit">記録する</button>
+      <button class="btn ghost" type="button" id="rCancel">キャンセル</button>
+      <button class="link danger" type="button" id="rDel" hidden>削除</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="hDlg" class="dlg" aria-labelledby="hH">
+  <div class="d-in">
+    <h2 id="hH"></h2>
+    <ol class="hist" id="hList"></ol>
+    <div class="acts">
+      <button class="btn" type="button" id="hAdd">新しいサイズを記録</button>
+      <button class="btn ghost" type="button" id="hClose">閉じる</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>

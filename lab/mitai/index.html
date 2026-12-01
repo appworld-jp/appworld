@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>観たいリスト</title>
+<meta name="description" content="観たい映画・ドラマ・アニメを、どこで観られるかと一緒にためておくリスト。観たら日付と★を残せます。迷ったら、気分で1本選べます。">
+<meta name="theme-color" content="#16090D">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="観たいリスト">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="hd">
+  <div class="marquee">
+    <a class="back" href="../">UBUGOE Lab</a>
+    <h1>観たいリスト</h1>
+    <p class="lead">観たい作品をためておいて、今夜の1本をすぐ決める。</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="pick" aria-labelledby="pickH">
+    <h2 id="pickH" class="sr">気分で1本えらぶ</h2>
+    <button type="button" class="pick-go" id="pickOpen"><svg class="pick-ic" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="12" width="24" height="16" rx="2"/><path d="M4 12l3-7 22 3-2 4z" class="clap"/></svg><span>気分で1本えらぶ</span></button>
+    <div class="pick-in" id="pickPanel" hidden>
+      <fieldset class="seg-f">
+        <legend>今の気分（選ばなくてもかまいません）</legend>
+        <div class="chips" id="pickMoods"></div>
+      </fieldset>
+      <fieldset class="seg-f" id="pickKindF">
+        <legend>種類</legend>
+        <div class="chips" id="pickKinds"></div>
+      </fieldset>
+      <p class="pick-count" id="pickCount" aria-live="polite"></p>
+      <div class="row">
+        <button type="button" class="btn" id="pickRun">えらぶ</button>
+        <button type="button" class="btn ghost" id="pickClose">閉じる</button>
+      </div>
+      <div class="reel" id="reel" hidden aria-live="polite">
+        <p class="reel-k" id="reelK"></p>
+        <p class="reel-t" id="reelT"></p>
+        <p class="reel-w" id="reelW"></p>
+        <div class="row center" id="reelActs" hidden>
+          <button type="button" class="btn" id="reelGo">これを観る</button>
+          <button type="button" class="btn ghost" id="reelAgain">もう1本</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabs" aria-label="表示">
+    <button type="button" class="tab" data-tab="want" aria-pressed="true">観たい<span id="cWant"></span></button>
+    <button type="button" class="tab" data-tab="done" aria-pressed="false">観た<span id="cDone"></span></button>
+  </nav>
+
+  <section id="wantView" class="view" aria-label="観たい">
+    <div class="empty" id="wantEmpty" hidden>
+      <p class="empty-h">気になった作品を、まず1本入れてください。</p>
+      <p>作品名と、どこで観られるかを入れておくと、観たくなったときに迷いません。</p>
+      <div class="row center">
+        <button type="button" class="btn" id="firstAdd">作品を追加</button>
+        <button type="button" class="btn ghost" id="sampleBtn">例を見る</button>
+      </div>
+    </div>
+    <p class="sample-bar" id="sampleBar" hidden>例を表示しています。<button type="button" class="link" id="clearSample">例を消す</button></p>
+    <div class="filter" id="filter" hidden role="group" aria-label="種類でしぼる"></div>
+    <ul class="tickets" id="wantList"></ul>
+    <p class="note center" id="filterEmpty" hidden>この種類の作品はありません。</p>
+    <aside class="picks" id="picks" hidden aria-labelledby="pkH">
+      <h2 id="pkH">あると便利なもの</h2>
+      <ul id="pickList"></ul>
+      <p class="pk-note">リンクから買うと、運営に紹介料が入ることがあります。</p>
+    </aside>
+  </section>
+
+  <section id="doneView" class="view" aria-label="観た" hidden>
+    <div class="empty" id="doneEmpty">
+      <p class="empty-h">観た作品はここに並びます。</p>
+      <p>観たいリストの作品で「観た」を押すと、日付と★を残せます。</p>
+    </div>
+    <p class="done-sum" id="doneSum"></p>
+    <div id="doneGroups"></div>
+  </section>
+
+  <details class="box">
+    <summary>データの引っ越し</summary>
+    <p>リストはこの端末のブラウザにだけあります。機種変更のときは、ファイルに書き出して新しい端末で読み込んでください。</p>
+    <div class="row">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <footer class="foot">
+    <p>観たい作品と観た記録は、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<button type="button" class="fab" id="addBtn" hidden><span aria-hidden="true">＋</span>追加</button>
+
+<dialog id="dlg" class="dlg" aria-labelledby="dH">
+  <form class="d-in" id="form" novalidate>
+    <h2 id="dH">作品を追加</h2>
+    <label class="field"><span>作品名</span><input id="fTitle" type="text" maxlength="60" autocomplete="off" placeholder="ローマの休日"></label>
+    <fieldset class="seg-f">
+      <legend>種類</legend>
+      <div class="chips" id="kindChips"></div>
+    </fieldset>
+    <label class="field"><span>どこで観られる（なくてもかまいません）</span><input id="fWhere" type="text" maxlength="30" autocomplete="off" list="wheres" placeholder="映画館、録画、レンタル店"></label>
+    <datalist id="wheres"></datalist>
+    <fieldset class="seg-f">
+      <legend>どんな気分で観たい（いくつでも）</legend>
+      <div class="chips" id="moodChips"></div>
+    </fieldset>
+    <label class="field"><span>メモ</span><input id="fMemo" type="text" maxlength="80" autocomplete="off" placeholder="姉のおすすめ。シーズン2まで"></label>
+    <div class="mode" role="radiogroup" aria-label="今の状態">
+      <label><input type="radio" name="status" value="want" checked><span>観たい</span></label>
+      <label><input type="radio" name="status" value="watching"><span>観ている</span></label>
+      <label><input type="radio" name="status" value="done"><span>観た</span></label>
+    </div>
+    <div class="done-f" id="doneF" hidden>
+      <label class="field"><span>観た日</span><input id="fDate" type="date"></label>
+      <fieldset class="seg-f">
+        <legend>★</legend>
+        <div class="stars" id="stars"></div>
+      </fieldset>
+      <label class="field"><span>ひとこと感想</span><input id="fNote" type="text" maxlength="120" autocomplete="off" placeholder="最後の場面がよかった"></label>
+    </div>
+    <p class="err" id="fErr" role="alert"></p>
+    <div class="acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="fCancel">キャンセル</button>
+      <button class="link danger" type="button" id="fDel" hidden>削除</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>

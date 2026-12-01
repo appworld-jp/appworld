@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>推し活手帳</title>
+<meta name="description" content="ライブやイベント、発売日の予定と、チケット・グッズ・遠征に使ったお金をまとめて記録します。月の予算と残りがわかり、推しが何人いても分けて見られます。">
+<meta name="theme-color" content="#C81D6A">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="推し活手帳">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="hd">
+  <a class="back" href="../">UBUGOE Lab</a>
+  <h1>推し活<span>手帳</span></h1>
+  <p class="lead">次のライブまであと何日か、今月あといくら使えるかが、ひと目でわかります。</p>
+</header>
+
+<main class="wrap">
+  <nav class="oshis" aria-label="推しで絞る">
+    <div class="oshi-row" id="oshiFilter"></div>
+  </nav>
+
+  <section class="next" id="next" hidden aria-labelledby="nextH">
+    <h2 id="nextH" class="next-h">次の予定</h2>
+    <button type="button" class="next-b" id="nextBtn">
+      <span class="next-days" id="nextDays"></span>
+      <span class="next-t" id="nextT"></span>
+      <span class="next-m" id="nextM"></span>
+    </button>
+  </section>
+
+  <section class="money" aria-labelledby="monH">
+    <div class="mon-nav">
+      <button type="button" class="mon-b" id="mPrev" aria-label="前の月">‹</button>
+      <h2 id="monH" class="mon-l" aria-live="polite"></h2>
+      <button type="button" class="mon-b" id="mNext" aria-label="次の月">›</button>
+    </div>
+    <div class="mon-nums">
+      <div><small>使った</small><b id="mUsed">0円</b></div>
+      <div><small id="mLeftL">残り</small><b id="mLeft">—</b></div>
+    </div>
+    <div class="stick" id="stick" aria-hidden="true"><div class="stick-in" id="stickIn"></div></div>
+    <p class="mon-sub" id="mSub" aria-live="polite"></p>
+    <button type="button" class="link" id="budgetBtn">予算を決める</button>
+  </section>
+
+  <nav class="tabs" aria-label="表示">
+    <button type="button" class="tab" data-tab="plan" aria-pressed="true">予定<span id="cPlan"></span></button>
+    <button type="button" class="tab" data-tab="spend" aria-pressed="false">出費<span id="cSpend"></span></button>
+    <button type="button" class="tab" data-tab="oshi" aria-pressed="false">推し<span id="cOshi"></span></button>
+  </nav>
+
+  <div class="empty" id="empty" hidden>
+    <p class="empty-h">まずは推しと、次の予定を入れてみてください。</p>
+    <p>ライブの日を入れると「あと何日」が出て、チケットやグッズの出費を入れると今月の残りがわかります。</p>
+    <div class="row center">
+      <button type="button" class="btn" id="firstBtn">予定を追加</button>
+      <button type="button" class="btn ghost" id="sampleBtn">例を見る</button>
+    </div>
+  </div>
+  <p class="sample-bar" id="sampleBar" hidden>例を表示しています。<button type="button" class="link" id="clearSample">例を消す</button></p>
+
+  <section id="planView" class="view" aria-label="予定">
+    <p class="none" id="planNone" hidden></p>
+    <div id="planList" class="plan-list"></div>
+    <details class="past" id="past" hidden>
+      <summary id="pastSum">終わった予定</summary>
+      <div id="pastList" class="plan-list"></div>
+    </details>
+  </section>
+
+  <section id="spendView" class="view" aria-label="出費" hidden>
+    <ul class="cats" id="cats" aria-label="種類ごとの合計"></ul>
+    <p class="none" id="spendNone" hidden></p>
+    <ul class="spends" id="spendList"></ul>
+    <aside class="picks" id="picks" hidden></aside>
+  </section>
+
+  <section id="oshiView" class="view" aria-label="推し" hidden>
+    <p class="none" id="oshiNone" hidden>推しを追加すると、色分けして予定と出費を分けて見られます。</p>
+    <ul class="ocards" id="oshiList"></ul>
+  </section>
+
+  <details class="box">
+    <summary>データの引っ越し</summary>
+    <p>記録はこの端末のブラウザにだけあります。機種変更のときは、ファイルに書き出して新しい端末で読み込んでください。</p>
+    <div class="row">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <footer class="foot">
+    <p>推しと予定、出費の記録は、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<button type="button" class="fab" id="addBtn"><span aria-hidden="true">＋</span><span id="addTxt">予定</span></button>
+
+<dialog id="eDlg" class="dlg" aria-labelledby="eH">
+  <form class="d-in" id="eForm" novalidate>
+    <h2 id="eH">予定を追加</h2>
+    <label class="field"><span>なにがある？</span><input id="eTitle" type="text" maxlength="40" autocomplete="off" placeholder="冬のツアー 横浜公演"></label>
+    <fieldset class="seg-f"><legend>種類</legend><div class="chips" id="eKind"></div></fieldset>
+    <fieldset class="seg-f"><legend>推し</legend><div class="chips" id="eOshi"></div></fieldset>
+    <div class="two">
+      <label class="field"><span>日にち</span><input id="eDate" type="date"></label>
+      <label class="field"><span>時間（なくても）</span><input id="eTime" type="time"></label>
+    </div>
+    <label class="field"><span>場所（なくても）</span><input id="ePlace" type="text" maxlength="40" autocomplete="off" placeholder="Kアリーナ横浜"></label>
+    <fieldset class="seg-f"><legend>チケット</legend><div class="chips" id="eTicket"></div></fieldset>
+    <label class="field"><span>メモ</span><input id="eMemo" type="text" maxlength="60" autocomplete="off" placeholder="入金は12月5日まで"></label>
+    <p class="err" id="eErr" role="alert"></p>
+    <div class="acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="eCancel">キャンセル</button>
+      <button class="link danger" type="button" id="eDel" hidden>削除</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="sDlg" class="dlg" aria-labelledby="sH">
+  <form class="d-in" id="sForm" novalidate>
+    <h2 id="sH">出費を追加</h2>
+    <label class="field"><span>金額（円）</span><input id="sAmt" type="text" inputmode="numeric" autocomplete="off" placeholder="9800"></label>
+    <fieldset class="seg-f"><legend>種類</legend><div class="chips" id="sCat"></div></fieldset>
+    <label class="field"><span>買った物・使い道（なくても）</span><input id="sWhat" type="text" maxlength="40" autocomplete="off" placeholder="アクスタとペンライト"></label>
+    <fieldset class="seg-f"><legend>推し</legend><div class="chips" id="sOshi"></div></fieldset>
+    <div class="two">
+      <label class="field"><span>日にち</span><input id="sDate" type="date"></label>
+      <label class="field"><span>どの予定の分か</span><select id="sEvent"></select></label>
+    </div>
+    <p class="err" id="sErr" role="alert"></p>
+    <div class="acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="sCancel">キャンセル</button>
+      <button class="link danger" type="button" id="sDel" hidden>削除</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="oDlg" class="dlg" aria-labelledby="oH">
+  <form class="d-in" id="oForm" novalidate>
+    <h2 id="oH">推しを追加</h2>
+    <label class="field"><span>名前</span><input id="oName" type="text" maxlength="20" autocomplete="off" placeholder="ソラ"></label>
+    <fieldset class="seg-f"><legend>色</legend><div class="swatches" id="oColor"></div></fieldset>
+    <p class="err" id="oErr" role="alert"></p>
+    <div class="acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="oCancel">キャンセル</button>
+      <button class="link danger" type="button" id="oDel" hidden>削除</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="bDlg" class="dlg" aria-labelledby="bH">
+  <form class="d-in" id="bForm" novalidate>
+    <h2 id="bH">月の予算</h2>
+    <label class="field"><span>毎月の予算（円）</span><input id="bAmt" type="text" inputmode="numeric" autocomplete="off" placeholder="30000"></label>
+    <label class="check"><input type="checkbox" id="bOnly"><span id="bOnlyL">この月だけの予算にする</span></label>
+    <p class="note">空にして保存すると、予算なしになります。</p>
+    <p class="err" id="bErr" role="alert"></p>
+    <div class="acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="bCancel">キャンセル</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>

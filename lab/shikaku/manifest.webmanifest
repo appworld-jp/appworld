@@ -1,0 +1,38 @@
+{
+  "name": "資格の勉強計画",
+  "short_name": "資格の勉強計画",
+  "description": "試験日と教材のページ数、1日に使える時間から、毎日やる量を逆算します。遅れたら残りの日で組み直せます。複数の資格を並べて管理できます。",
+  "lang": "ja",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#A61E4D",
+  "theme_color": "#A61E4D",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

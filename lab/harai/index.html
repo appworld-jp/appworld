@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>支払いの期限帳</title>
+<meta name="description" content="税金や保険料、学費、年払いのサブスクなど、年に数回の支払いを期限の近い順に並べます。払ったら済みにして、毎年くり返す物は翌年に写せます。">
+<meta name="theme-color" content="#5B4636">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="支払いの期限帳">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="hd">
+  <a class="back" href="../">UBUGOE Lab</a>
+  <h1>支払いの<br>期限帳</h1>
+  <p class="lead">年に数回の支払いを期限の順に並べて、払い忘れを防ぎます。</p>
+</header>
+
+<main class="wrap">
+  <section class="sheet" id="sheet" hidden aria-labelledby="shH">
+    <h2 id="shH" class="sheet-h">次の支払い</h2>
+    <div class="sheet-in">
+      <div class="sheet-date" id="shDate"></div>
+      <div class="sheet-body">
+        <p class="sheet-cd" id="shCd"></p>
+        <p class="sheet-name" id="shName"></p>
+        <p class="sheet-amt" id="shAmt"></p>
+        <p class="sheet-meta" id="shMeta"></p>
+      </div>
+    </div>
+    <button type="button" class="btn paid-btn" id="shPaid">払った</button>
+  </section>
+
+  <div class="copybar" id="copyBar" hidden>
+    <p id="copyTxt"></p>
+    <button type="button" class="btn small" id="copyBtn">写す</button>
+  </div>
+
+  <div class="empty" id="empty" hidden>
+    <p class="empty-h" id="emptyH">次の支払いを1つ入れてみてください。</p>
+    <p id="emptyP">自動車税、固定資産税、火災保険、年払いのサブスクなど。期限を入れると、近い順に並びます。</p>
+    <div class="row center">
+      <button type="button" class="btn" id="firstBtn">支払いを追加</button>
+      <button type="button" class="btn ghost" id="sampleBtn">例を見る</button>
+    </div>
+  </div>
+  <p class="sample-bar" id="sampleBar" hidden>例を表示しています。<button type="button" class="link" id="clearSample">例を消す</button></p>
+
+  <section class="list" id="list" aria-label="支払いの一覧"></section>
+
+  <section class="tally" id="tally" hidden aria-labelledby="taH">
+    <div class="years">
+      <button type="button" class="yr-b" id="yPrev" aria-label="前の年">‹</button>
+      <h2 id="taH" class="yr" aria-live="polite"></h2>
+      <button type="button" class="yr-b" id="yNext" aria-label="次の年">›</button>
+    </div>
+    <dl class="nums">
+      <div><dt>この年の支払い</dt><dd id="tAll"></dd></div>
+      <div><dt>払った</dt><dd id="tPaid"></dd></div>
+      <div><dt>まだ</dt><dd id="tLeft"></dd></div>
+    </dl>
+    <div class="months" id="months" role="img"></div>
+    <p class="tally-note" id="tNote"></p>
+    <details class="done" id="done" hidden>
+      <summary id="doneSum">払った支払い</summary>
+      <ul class="rows" id="doneList"></ul>
+    </details>
+  </section>
+
+  <div class="tools" id="tools" hidden>
+    <button type="button" class="btn ghost small" id="icsBtn">カレンダーに入れる</button>
+    <p class="msg" id="toolMsg" role="status"></p>
+  </div>
+
+  <aside class="picks" id="picks" hidden></aside>
+
+  <details class="box">
+    <summary>データの引っ越し</summary>
+    <p>記録はこの端末のブラウザにだけあります。機種変更のときは、ファイルに書き出して新しい端末で読み込んでください。</p>
+    <div class="row">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <footer class="foot">
+    <p>支払いの記録は、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<button type="button" class="fab" id="addBtn"><span aria-hidden="true">＋</span>支払い</button>
+
+<dialog id="dlg" class="dlg" aria-labelledby="dH">
+  <form class="d-in" id="form" novalidate>
+    <h2 id="dH">支払いを追加</h2>
+    <label class="field"><span>なにの支払い？</span><input id="fName" type="text" maxlength="30" autocomplete="off" placeholder="自動車税"></label>
+    <fieldset class="seg-f"><legend>種類</legend><div class="chips" id="fKind"></div></fieldset>
+    <div class="two">
+      <label class="field"><span>期限</span><input id="fDue" type="date"></label>
+      <label class="field"><span>金額（円）</span><input id="fAmt" type="text" inputmode="numeric" autocomplete="off" placeholder="36000"></label>
+    </div>
+    <p class="hint">金額がまだわからないときは、空のままでかまいません。</p>
+    <fieldset class="seg-f"><legend>払い方</legend><div class="chips" id="fWay"></div></fieldset>
+    <label class="check"><input type="checkbox" id="fRepeat"><span>毎年くり返す</span></label>
+    <label class="field"><span>メモ</span><input id="fMemo" type="text" maxlength="60" autocomplete="off" placeholder="納付書は青いファイルに入れた"></label>
+    <p class="hint">口座番号やカード番号、証券番号などは書かないでください。</p>
+    <label class="check"><input type="checkbox" id="fPaid"><span>もう払った</span></label>
+    <p class="err" id="fErr" role="alert"></p>
+    <div class="acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="fCancel">キャンセル</button>
+      <button class="link" type="button" id="fDup" hidden>複製</button>
+      <button class="link danger" type="button" id="fDel" hidden>削除</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>

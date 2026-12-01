@@ -1,0 +1,38 @@
+{
+  "name": "花粉メモ",
+  "short_name": "花粉メモ",
+  "description": "くしゃみ・鼻・目などの症状を、毎日3段階で押して記録。飲んだ薬や外出、天気、その日の花粉の量のメモもつけられ、1週間の流れが小さなグラフで見えます。",
+  "lang": "ja",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2F5A3A",
+  "theme_color": "#2F5A3A",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

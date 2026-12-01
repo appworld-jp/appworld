@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>買ってよかった物リスト</title>
+<meta name="description" content="買ってよかった物を、店と値段、★、よかった点といまいちな点、また買うかと一緒に残すリスト。人に教える文もすぐコピーできます。">
+<meta name="theme-color" content="#2E6B4E">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="買ってよかった物リスト">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="hd">
+  <a class="back" href="../">UBUGOE Lab</a>
+  <h1><span class="h1-tag">買ってよかった</span><span class="h1-sub">物リスト</span></h1>
+  <p class="lead">また買うとき、人に聞かれたときに、すぐ答えられます。</p>
+</header>
+
+<main class="wrap">
+  <section class="stats" id="stats" aria-label="まとめ" aria-live="polite">
+    <p class="stat"><b id="sAll">0</b><span>品</span></p>
+    <p class="stat"><b id="sGood">0</b><span>★4以上</span></p>
+    <p class="stat"><b id="sAgain">0</b><span>また買う</span></p>
+  </section>
+
+  <section class="tools" id="tools" aria-label="探す・並べ替え" hidden>
+    <label class="search"><span class="sr">品名やメモで探す</span><input type="search" id="q" maxlength="30" autocomplete="off" placeholder="品名、店、よかった点で探す"></label>
+    <div class="filters" id="filters" role="group" aria-label="種類で絞る"></div>
+    <label class="sort"><span>並べ方</span>
+      <select id="sort">
+        <option value="new">新しい順</option>
+        <option value="star">★が多い順</option>
+        <option value="cheap">安い順</option>
+        <option value="name">名前順</option>
+      </select>
+    </label>
+  </section>
+
+  <section aria-labelledby="listH">
+    <h2 id="listH" class="sr">リスト</h2>
+    <div class="empty" id="empty" hidden>
+      <p class="empty-h">まず1つ、入れてみてください。</p>
+      <p>買ってよかった物を、どこで、いくらで買ったか、どこがよかったかと一緒に残すと、人に教える文がすぐ作れます。</p>
+      <div class="row center">
+        <button type="button" class="btn" id="firstAdd">1つ目を入れる</button>
+        <button type="button" class="btn ghost" id="sampleBtn">例を見る</button>
+      </div>
+    </div>
+    <p class="sample-bar" id="sampleBar" hidden>例を表示しています。<button type="button" class="link" id="clearSample">例を消す</button></p>
+    <p class="none" id="none" hidden>当てはまる物がありません。<button type="button" class="link" id="resetView">絞り込みをやめる</button></p>
+    <ul class="tags" id="list"></ul>
+    <div class="row" id="bulkRow" hidden><button type="button" class="btn ghost small" id="bulkBtn">表示中の物をまとめてコピー</button></div>
+    <aside class="picks" id="picks" hidden aria-labelledby="pkH">
+      <h2 id="pkH">あると便利なもの</h2>
+      <ul id="pickList"></ul>
+      <p class="pk-note">リンクから買うと、運営に紹介料が入ることがあります。</p>
+    </aside>
+  </section>
+
+  <details class="box">
+    <summary>データの引っ越し</summary>
+    <p>リストはこの端末のブラウザにだけあります。機種変更のときは、ファイルに書き出して新しい端末で読み込んでください。</p>
+    <div class="row">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <footer class="foot">
+    <p>買った物の記録は、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<button type="button" class="fab" id="addBtn" hidden><span aria-hidden="true">＋</span>追加</button>
+
+<dialog id="dlg" class="dlg" aria-labelledby="dH">
+  <form class="d-in" id="form" novalidate>
+    <h2 id="dH">買った物を追加</h2>
+    <label class="field"><span>品名</span><input id="fName" type="text" maxlength="30" autocomplete="off" placeholder="シリコンのスパチュラ"></label>
+    <p class="err" id="nameErr" role="alert"></p>
+    <fieldset class="seg-f">
+      <legend>種類</legend>
+      <div class="chips" id="catChips"></div>
+    </fieldset>
+    <div class="two">
+      <label class="field"><span>どこで</span><input id="fShop" type="text" maxlength="20" autocomplete="off" list="shops" placeholder="ホームセンター"></label>
+      <label class="field"><span>いくら（円）</span><input id="fPrice" type="text" inputmode="numeric" autocomplete="off" placeholder="880"></label>
+    </div>
+    <datalist id="shops"></datalist>
+    <p class="err" id="priceErr" role="alert"></p>
+    <label class="field"><span>買った日（なくてもかまいません）</span><input id="fDate" type="date"></label>
+    <fieldset class="seg-f">
+      <legend>★の数</legend>
+      <div class="stars-in" id="starIn"></div>
+    </fieldset>
+    <p class="err" id="starErr" role="alert"></p>
+    <label class="field"><span>よかった点</span><textarea id="fGood" rows="2" maxlength="100" placeholder="鍋のすみまで取れる。熱に強くて溶けない。"></textarea></label>
+    <label class="field"><span>いまいちな点</span><textarea id="fBad" rows="2" maxlength="100" placeholder="柄が短くて、深い鍋だと手が熱い。"></textarea></label>
+    <fieldset class="seg-f">
+      <legend>また買う？</legend>
+      <div class="chips" id="againChips"></div>
+    </fieldset>
+    <div class="acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="cancel">キャンセル</button>
+      <button class="link danger" type="button" id="del" hidden>削除</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="shareDlg" class="dlg" aria-labelledby="sH">
+  <div class="d-in">
+    <h2 id="sH">人に教える文</h2>
+    <p class="s-note">そのまま送れる形にしました。直してからコピーしてもかまいません。</p>
+    <label class="field"><span class="sr">教える文</span><textarea id="shareTxt" rows="8"></textarea></label>
+    <p class="msg" id="shareMsg" role="status"></p>
+    <div class="acts">
+      <button class="btn" type="button" id="copyBtn">コピー</button>
+      <button class="btn ghost" type="button" id="shareClose">閉じる</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>

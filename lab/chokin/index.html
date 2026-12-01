@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>目標貯金</title>
+<meta name="description" content="貯めたい額と期限を入れると、1日・1週・1か月にいくら貯めればよいかがわかります。貯金した額を記録すると、進み具合が輪で見えます。目標はいくつでも持てます。">
+<meta name="theme-color" content="#9C3D54">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="目標貯金">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="top">
+  <div class="top-in">
+    <a class="back" href="../">UBUGOE Lab</a>
+    <h1>目標貯金</h1>
+    <p class="lead">期限までに、毎日・毎週・毎月いくら貯めればいいかがわかります。</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="empty" id="empty" hidden>
+    <svg viewBox="0 0 160 120" width="160" height="120" aria-hidden="true">
+      <circle cx="80" cy="64" r="44" class="e-track"/>
+      <path d="M80 20a44 44 0 0 1 41.8 30.4" class="e-arc"/>
+      <g class="e-coin"><circle cx="80" cy="64" r="20"/><path d="M73 57l7 9 7-9M80 66v10M73 68h14M73 73h14"/></g>
+    </svg>
+    <p class="empty-h">貯めたい額と期限を入れてください。</p>
+    <p>1日・1週・1か月にいくら貯めればいいかを出し、貯まった分を輪で見せます。</p>
+    <div class="row-btns center">
+      <button type="button" class="btn" id="firstBtn">目標をつくる</button>
+      <button type="button" class="btn ghost" id="sampleBtn">例を見る</button>
+    </div>
+  </section>
+
+  <div class="sample-bar" id="sampleBar" hidden>
+    <p>例の目標が入っています。</p>
+    <button type="button" class="btn ghost small" id="clearSample">例を消す</button>
+  </div>
+
+  <nav class="goals" id="goalTabs" aria-label="目標を切り替える" hidden></nav>
+
+  <section class="hero" id="hero" hidden aria-labelledby="gName">
+    <div class="hero-head">
+      <div class="hero-t">
+        <p class="g-kind" id="gKind"></p>
+        <h2 id="gName"></h2>
+        <p class="g-due" id="gDue"></p>
+      </div>
+      <button type="button" class="btn ghost small" id="gEdit">編集</button>
+    </div>
+    <div class="ring-box">
+      <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+        <circle cx="100" cy="100" r="84" class="r-track"/>
+        <circle cx="100" cy="100" r="84" class="r-ticks"/>
+        <circle cx="100" cy="100" r="84" class="r-bar" id="rBar"/>
+      </svg>
+      <div class="ring-in" aria-live="polite" id="ringIn">
+        <p class="pct"><b id="pct">0</b><span>%</span></p>
+        <p class="saved" id="saved"></p>
+        <p class="target" id="target"></p>
+      </div>
+      <span class="coin-drop" id="coinDrop" aria-hidden="true"></span>
+    </div>
+    <p class="status" id="status" aria-live="polite"></p>
+    <div class="pace" id="pace">
+      <div class="pc"><small>1日あたり</small><b id="pDay"></b></div>
+      <div class="pc"><small>1週あたり</small><b id="pWeek"></b></div>
+      <div class="pc"><small>1か月あたり</small><b id="pMonth"></b></div>
+    </div>
+    <p class="pace-note" id="paceNote"></p>
+    <div class="done-box" id="doneBox" hidden>
+      <button type="button" class="btn" id="doneBtn">達成した目標にしまう</button>
+    </div>
+  </section>
+
+  <section class="put" id="put" hidden aria-labelledby="putH">
+    <h2 id="putH">貯金を記録</h2>
+    <div class="put-mode" role="radiogroup" aria-label="入れたか、出したか">
+      <label><input type="radio" name="mode" value="in" checked><span>貯金した</span></label>
+      <label><input type="radio" name="mode" value="out"><span>引き出した</span></label>
+    </div>
+    <form class="put-row" id="putForm" novalidate>
+      <label class="yen"><span class="sr">金額</span><input id="pAmt" type="text" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="3,000"><i aria-hidden="true">円</i></label>
+      <button class="btn" type="submit" id="putBtn">記録する</button>
+    </form>
+    <div class="quick" id="quickAmt"></div>
+    <div class="put-sub">
+      <label class="note-f"><span class="sr">メモ</span><input id="pNote" type="text" maxlength="30" autocomplete="off" placeholder="メモ：給料日"></label>
+      <label class="date-f"><span class="sr">日付</span><input id="pDate" type="date"></label>
+    </div>
+    <p class="err" id="pErr" role="alert"></p>
+  </section>
+
+  <section class="hist" id="hist" hidden aria-labelledby="histH">
+    <div class="hist-h"><h2 id="histH">記録</h2><span id="histCount"></span></div>
+    <ol class="logs" id="logs"></ol>
+    <button type="button" class="link" id="moreLogs" hidden>もっと見る</button>
+  </section>
+
+  <button type="button" class="add" id="addBtn" hidden><span aria-hidden="true">＋</span>目標を追加</button>
+
+  <details class="done-list" id="doneList" hidden>
+    <summary id="doneSum">達成した目標</summary>
+    <ul id="doneUl"></ul>
+  </details>
+
+  <aside class="picks" id="picks" hidden></aside>
+
+  <details class="memo">
+    <summary>計算のしかた</summary>
+    <ul>
+      <li>「あといくら」を、今日から期限の日までの日数で割って出しています。1円未満は切り上げます。</li>
+      <li>1週あたりは7日、1か月あたりは平均の長さ（約30.4日）で計算しています。期限まで1週間・1か月ないときは、残りの全額を出します。</li>
+      <li>「予定より先・遅れ」は、目標をつくった日から期限の日まで、毎日同じ額ずつ貯めた場合とくらべています。</li>
+      <li>このアプリはお金を預かったり、銀行とつながったりしません。記録するのは、使う人が入れた数字だけです。</li>
+    </ul>
+  </details>
+
+  <details class="move">
+    <summary>データの引っ越し</summary>
+    <p>記録はこの端末にだけあります。機種変更のときは、ファイルに書き出して、新しい端末で読み込みます。</p>
+    <div class="row-btns">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <footer class="foot">
+    <p>目標と貯金の記録は、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<dialog id="edit" class="dlg" aria-labelledby="eH">
+  <form id="form" class="dlg-in" novalidate>
+    <h2 id="eH">目標をつくる</h2>
+    <fieldset>
+      <legend>何のため？</legend>
+      <div class="chips" id="kindChips"></div>
+    </fieldset>
+    <label class="field"><span>名前（なくてもよい）</span><input id="fName" type="text" maxlength="24" autocomplete="off" placeholder="夏の沖縄旅行"></label>
+    <label class="field"><span>貯めたい額<em>必須</em></span><span class="yen big"><input id="fTarget" type="text" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="150,000"><i aria-hidden="true">円</i></span></label>
+    <div class="field">
+      <label for="fDue"><span>いつまでに</span></label>
+      <input id="fDue" type="date">
+      <div class="quick" id="dueChips"></div>
+      <p class="hint">期限を入れると、1日・1週・1か月にいくら貯めればいいかが出ます。</p>
+    </div>
+    <label class="field" id="baseF"><span>もう貯まっている額</span><span class="yen"><input id="fBase" type="text" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="0"><i aria-hidden="true">円</i></span></label>
+    <p class="err" id="fErr" role="alert"></p>
+    <div class="dlg-acts">
+      <button class="btn" type="submit" id="fSave">保存</button>
+      <button class="btn ghost" type="button" id="eCancel">キャンセル</button>
+    </div>
+    <div class="dlg-more" id="eMore" hidden>
+      <button type="button" class="link-danger" id="eDel">この目標を消す</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>

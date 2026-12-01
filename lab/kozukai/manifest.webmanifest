@@ -1,0 +1,38 @@
+{
+  "name": "おこづかい帳",
+  "short_name": "おこづかい帳",
+  "description": "子どもが自分でつけるおこづかい帳。もらった・つかったを大きなボタンで書くと、のこりがすぐわかります。毎月のおこづかいの額は、おうちの人が決めておけます。",
+  "lang": "ja",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFE9A8",
+  "theme_color": "#FFE9A8",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

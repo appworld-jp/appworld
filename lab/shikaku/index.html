@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>資格の勉強計画</title>
+<meta name="description" content="試験日と教材のページ数、1日に使える時間から、毎日やる量を逆算します。遅れたら残りの日で組み直せます。複数の資格を並べて管理できます。">
+<meta name="theme-color" content="#A61E4D">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="資格の勉強計画">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="cover">
+  <div class="cover-in">
+    <a class="back" href="../">UBUGOE Lab</a>
+    <h1>資格の勉強計画</h1>
+    <p class="lead">試験日から逆算して、今日やる分がひと目でわかります。</p>
+  </div>
+</header>
+
+<main class="page">
+  <nav class="exams" id="exams" aria-label="試験" hidden></nav>
+
+  <section class="empty" id="empty" hidden>
+    <p class="empty-h">受ける試験と教材を入れると、毎日やる量を出します。</p>
+    <ol class="steps">
+      <li>試験日と、1日に使える時間を入れる</li>
+      <li>テキストや問題集のページ数を入れる</li>
+      <li>毎日「今日の分」を進める</li>
+    </ol>
+    <div class="row">
+      <button type="button" class="btn" id="firstExam">試験を追加</button>
+      <button type="button" class="btn ghost" id="sampleBtn">例を見る</button>
+    </div>
+  </section>
+
+  <p class="sample-bar" id="sampleBar" hidden>例を表示しています。<button type="button" class="link" id="clearSample">例を消す</button></p>
+
+  <div id="examView" hidden>
+    <section class="count" aria-labelledby="exName">
+      <div class="count-l">
+        <h2 id="exName"></h2>
+        <p class="count-d" id="exDate"></p>
+        <p class="count-m" id="exMeta"></p>
+      </div>
+      <p class="count-n" id="exLeft"></p>
+    </section>
+
+    <div class="status" id="status" role="status" aria-live="polite">
+      <p id="statusTxt"></p>
+      <button type="button" class="btn small" id="replanBtn" hidden>残りの日で組み直す</button>
+    </div>
+
+    <section class="sheet" id="todaySec" aria-labelledby="todayH">
+      <h2 id="todayH" class="sheet-h"><span>今日の分</span><small id="todayDate"></small></h2>
+      <p class="time" id="todayTime" hidden></p>
+      <ul class="today" id="todayList"></ul>
+      <p class="hint" id="todayHint" hidden></p>
+    </section>
+
+    <section class="sheet" aria-labelledby="matH">
+      <div class="sheet-top">
+        <h2 id="matH" class="sheet-h"><span>教材</span></h2>
+        <button type="button" class="btn small ghost" id="addMat">＋ 教材</button>
+      </div>
+      <p class="hint" id="matEmpty" hidden>テキストや問題集を入れると、今日の分が出ます。</p>
+      <ul class="mats" id="matList"></ul>
+      <p class="legend" id="matLegend" hidden>教材ごとに、試験の前に終わるよう毎日の量を割っています。<span class="tick-s" aria-hidden="true"></span>は、昨日までに進んでいる予定の位置です。</p>
+      <div class="days" id="daysBox" hidden>
+        <h3 class="sub-h">この4週間で勉強した日</h3>
+        <div class="days-g" id="daysGrid" role="img"></div>
+        <p class="days-n" id="daysN"></p>
+      </div>
+    </section>
+
+    <aside class="picks" id="picks" hidden aria-label="あると便利なもの"></aside>
+
+    <div class="row ex-acts">
+      <button type="button" class="btn ghost small" id="editExam">試験の設定を直す</button>
+      <button type="button" class="link danger" id="delExam">この試験を消す</button>
+    </div>
+  </div>
+
+  <details class="box">
+    <summary>データの引っ越し</summary>
+    <p>記録はこの端末のブラウザにだけあります。機種変更のときは、ファイルに書き出して新しい端末で読み込んでください。</p>
+    <div class="row">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <footer class="foot">
+    <p>試験と教材、勉強の記録は、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<dialog id="eDlg" class="dlg" aria-labelledby="eH">
+  <form class="d-in" id="eForm" novalidate>
+    <h2 id="eH">試験を追加</h2>
+    <label class="field"><span>資格・試験の名前</span><input id="eName" type="text" maxlength="24" autocomplete="off" placeholder="日商簿記2級"></label>
+    <div class="sugg" id="eSugg" aria-label="よくある資格"></div>
+    <label class="field"><span>試験日</span><input id="eDate" type="date"></label>
+    <fieldset class="f-set">
+      <legend>1日に使える時間（分）</legend>
+      <div class="two">
+        <label class="field"><span>平日</span><input id="eWk" type="text" inputmode="numeric" autocomplete="off" placeholder="60"></label>
+        <label class="field"><span>土日</span><input id="eWe" type="text" inputmode="numeric" autocomplete="off" placeholder="120"></label>
+      </div>
+      <p class="f-note">空のままなら、どの日も同じ量で割ります。</p>
+    </fieldset>
+    <fieldset class="f-set">
+      <legend>勉強しない曜日</legend>
+      <div class="wds" id="eRest"></div>
+    </fieldset>
+    <label class="field"><span>試験前の見直しにとる日数</span><input id="eRev" type="text" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+    <p class="f-note">この日数だけ早く教材を終える計画にします。</p>
+    <p class="err" id="eErr" role="alert"></p>
+    <div class="acts">
+      <button class="btn" type="submit" id="eSave">保存</button>
+      <button class="btn ghost" type="button" id="eCancel">キャンセル</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="mDlg" class="dlg" aria-labelledby="mH">
+  <form class="d-in" id="mForm" novalidate>
+    <h2 id="mH">教材を追加</h2>
+    <label class="field"><span>教材の名前</span><input id="mName" type="text" maxlength="24" autocomplete="off" placeholder="合格テキスト"></label>
+    <fieldset class="f-set">
+      <legend>数える単位</legend>
+      <div class="chips" id="unitChips"></div>
+    </fieldset>
+    <div class="two">
+      <label class="field"><span>全部で</span><input id="mTotal" type="text" inputmode="numeric" autocomplete="off" placeholder="320"></label>
+      <label class="field"><span>終わった分</span><input id="mDone" type="text" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+    </div>
+    <label class="field"><span id="mMpuL">1つにかかる時間（分・なくてもかまいません）</span><input id="mMpu" type="text" inputmode="decimal" autocomplete="off" placeholder="4"></label>
+    <p class="f-note">入れると、今日の分の時間の目安と、間に合うかどうかがわかります。</p>
+    <p class="err" id="mErr" role="alert"></p>
+    <div class="acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="mCancel">キャンセル</button>
+      <button class="link danger" type="button" id="mDel" hidden>この教材を消す</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>

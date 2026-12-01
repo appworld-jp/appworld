@@ -1,0 +1,18 @@
+{
+  "id": "oshikatsu",
+  "name": "推し活手帳",
+  "tagline": "ライブまであと何日、今月あといくら。推し活の予定と出費帳",
+  "description": "ライブやイベント、発売日、配信などの予定と、チケット・グッズ・遠征の交通・宿泊などの出費をまとめて記録します。次の予定まで「あと何日」が大きく出て、チケットの申込中・当選などの状態も残せます。月の予算を決めると、使った額と残りが推しの色で塗り分けたバーでわかります。推しは何人でも登録でき、推しごとに絞って見られます。予定ごとにかかったお金もわかります。種類は自分の言葉で足せます。データはこの端末にだけ保存され、ファイルに書き出して移せます。",
+  "platform": "web",
+  "category": "lifestyle",
+  "ai_tools": [
+    "Claude Code"
+  ],
+  "maker_name": "UBUGOE Lab（運営）",
+  "url": "https://lab.ubugoe.jp/oshikatsu/",
+  "launch_date": "2026-12-01",
+  "beta": false,
+  "operator": true,
+  "color": "#C81D6A",
+  "icon": true
+}

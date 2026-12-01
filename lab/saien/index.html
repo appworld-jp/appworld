@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>菜園ノート</title>
+<meta name="description" content="家庭菜園で育てている野菜ごとに、植えた日、追肥や芽かきなどの作業、収穫を記録します。次にやる作業を予定に入れて、カレンダーで見られます。">
+<meta name="theme-color" content="#4A3726">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="菜園ノート">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="hd">
+  <div class="hd-in">
+    <a class="back" href="../">UBUGOE Lab</a>
+    <h1>菜園ノート</h1>
+    <p class="lead">植えた日から収穫まで、野菜ごとの作業を残して次の段取りに。</p>
+  </div>
+  <div class="ridge" aria-hidden="true"></div>
+</header>
+
+<main class="wrap">
+  <section class="today" aria-live="polite" id="today" hidden>
+    <p class="today-h" id="todayH"></p>
+    <ul class="today-l" id="todayList"></ul>
+  </section>
+
+  <nav class="tabs" aria-label="表示">
+    <button type="button" class="tab" data-tab="field" aria-pressed="true">野菜</button>
+    <button type="button" class="tab" data-tab="plan" aria-pressed="false">予定<span id="cPlan"></span></button>
+    <button type="button" class="tab" data-tab="cal" aria-pressed="false">カレンダー</button>
+  </nav>
+
+  <section id="fieldView" class="view" aria-label="野菜">
+    <div class="empty" id="fieldEmpty" hidden>
+      <p class="empty-h">育てている野菜を追加してください。</p>
+      <p>植えた日を入れると、何日目かがわかります。追肥や収穫を記録していくと、野菜ごとの作業の流れが残ります。</p>
+      <div class="row center">
+        <button type="button" class="btn" id="firstPlant">野菜を追加</button>
+        <button type="button" class="btn ghost" id="sampleBtn">例を見る</button>
+      </div>
+    </div>
+    <p class="sample-bar" id="sampleBar" hidden>例を表示しています。<button type="button" class="link" id="clearSample">例を消す</button></p>
+    <ul class="stakes" id="plantList"></ul>
+    <div class="row" id="fieldActs" hidden>
+      <button type="button" class="btn ghost small" id="addPlant">＋ 野菜を追加</button>
+    </div>
+    <details class="ended" id="endedBox" hidden>
+      <summary id="endedSum">終わった野菜</summary>
+      <ul class="ended-l" id="endedList"></ul>
+    </details>
+    <aside class="picks" id="picks" hidden aria-labelledby="pkH">
+      <h2 id="pkH">あると便利なもの</h2>
+      <ul id="pickList"></ul>
+      <p class="pk-note">リンクから買うと、運営に紹介料が入ることがあります。</p>
+    </aside>
+  </section>
+
+  <section id="planView" class="view" aria-label="予定" hidden>
+    <div class="empty" id="planEmpty">
+      <p class="empty-h">予定はまだありません。</p>
+      <p>作業を記録するときに「次の予定」を選ぶか、「予定を入れる」で、次にやる追肥や収穫の日を入れておけます。</p>
+    </div>
+    <div id="planGroups"></div>
+  </section>
+
+  <section id="calView" class="view" aria-label="カレンダー" hidden>
+    <div class="cal-nav">
+      <button type="button" class="cal-b" id="mPrev" aria-label="前の月">‹</button>
+      <p class="cal-m" id="mLabel" aria-live="polite"></p>
+      <button type="button" class="cal-b" id="mNext" aria-label="次の月">›</button>
+    </div>
+    <div class="cal" id="cal" role="grid" aria-label="月のカレンダー"></div>
+    <p class="cal-key"><span class="k k-care">世話</span><span class="k k-shape">整える</span><span class="k k-see">観察</span><span class="k k-crop">収穫</span><span class="k k-plan">予定</span></p>
+    <div class="day" id="dayBox">
+      <h2 class="day-h" id="dayH"></h2>
+      <ul class="tl" id="dayList"></ul>
+      <p class="note" id="dayEmpty">この日の記録はありません。</p>
+    </div>
+  </section>
+
+  <details class="box">
+    <summary>データの引っ越し</summary>
+    <p>記録はこの端末のブラウザにだけあります。機種変更のときは、ファイルに書き出して新しい端末で読み込んでください。</p>
+    <div class="row">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <footer class="foot">
+    <p>野菜と作業の記録は、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<button type="button" class="fab" id="recBtn" hidden><span aria-hidden="true">✎</span>作業を記録</button>
+
+<dialog id="pDlg" class="dlg" aria-labelledby="pH">
+  <form class="d-in" id="pForm" novalidate>
+    <h2 id="pH">野菜を追加</h2>
+    <fieldset class="seg-f">
+      <legend>野菜</legend>
+      <div class="chips veg" id="vegChips"></div>
+    </fieldset>
+    <label class="field"><span>品種や呼び名（なくてもかまいません）</span><input id="pVar" type="text" maxlength="20" autocomplete="off" placeholder="アイコ"></label>
+    <fieldset class="seg-f">
+      <legend>どこで</legend>
+      <div class="chips" id="placeChips"></div>
+    </fieldset>
+    <fieldset class="seg-f">
+      <legend>始め方</legend>
+      <div class="chips" id="howChips"></div>
+    </fieldset>
+    <label class="field"><span>植えた日・種をまいた日</span><input id="pStart" type="date"></label>
+    <label class="field"><span>メモ</span><input id="pMemo" type="text" maxlength="60" autocomplete="off" placeholder="ホームセンターの苗、2株"></label>
+    <p class="err" id="pErr" role="alert"></p>
+    <div class="acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="pCancel">キャンセル</button>
+      <button class="link" type="button" id="pEnd" hidden>終わりにする</button>
+      <button class="link danger" type="button" id="pDel" hidden>削除</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="vDlg" class="dlg sheet" aria-labelledby="vH">
+  <div class="d-in">
+    <div class="v-top">
+      <div>
+        <h2 id="vH"></h2>
+        <p class="v-sub" id="vSub"></p>
+      </div>
+      <button type="button" class="x" id="vClose" aria-label="閉じる">×</button>
+    </div>
+    <p class="v-crop" id="vCrop" hidden></p>
+    <div class="row">
+      <button type="button" class="btn" id="vRec">作業を記録</button>
+      <button type="button" class="btn ghost" id="vPlan">予定を入れる</button>
+      <button type="button" class="link" id="vEdit">野菜を直す</button>
+    </div>
+    <ul class="tl" id="vList"></ul>
+  </div>
+</dialog>
+
+<dialog id="lDlg" class="dlg" aria-labelledby="lH">
+  <form class="d-in" id="lForm" novalidate>
+    <h2 id="lH">作業を記録</h2>
+    <div class="mode" role="radiogroup" aria-label="記録か予定か">
+      <label><input type="radio" name="mode" value="rec" id="mRec" checked><span>やった</span></label>
+      <label><input type="radio" name="mode" value="plan" id="mPlan"><span>これからやる</span></label>
+    </div>
+    <fieldset class="seg-f">
+      <legend>どの野菜</legend>
+      <div class="chips" id="plantChips"></div>
+    </fieldset>
+    <fieldset class="seg-f">
+      <legend>作業</legend>
+      <div class="chips" id="kindChips"></div>
+    </fieldset>
+    <div class="qty" id="qtyRow" hidden>
+      <label class="field"><span>とれた量（なくてもかまいません）</span><input id="lAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="12"></label>
+      <label class="field"><span>単位</span><select id="lUnit"></select></label>
+    </div>
+    <label class="field"><span id="lDateL">日付</span><input id="lDate" type="date"></label>
+    <label class="field"><span>メモ</span><input id="lMemo" type="text" maxlength="80" autocomplete="off" placeholder="化成肥料をひとつかみ、株元から離して"></label>
+    <div class="field" id="nextRow">
+      <label for="lNext"><span class="lbl">次の予定</span></label>
+      <select id="lNext">
+        <option value="">入れない</option>
+        <option value="7">1週間後に同じ作業</option>
+        <option value="14">2週間後に同じ作業</option>
+        <option value="21">3週間後に同じ作業</option>
+        <option value="30">1か月後に同じ作業</option>
+        <option value="d">日付を選ぶ</option>
+      </select>
+      <input id="lNextD" type="date" aria-label="次の予定の日付" hidden>
+    </div>
+    <p class="err" id="lErr" role="alert"></p>
+    <div class="acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="lCancel">キャンセル</button>
+      <button class="link" type="button" id="lDone" hidden>やった</button>
+      <button class="link danger" type="button" id="lDel" hidden>削除</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>

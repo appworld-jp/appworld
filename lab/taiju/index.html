@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>体重の記録</title>
+<meta name="description" content="毎日の体重と体脂肪率を記録して、7日の平均の線つきのグラフで見られます。目標は自分で決めて入れられます。">
+<meta name="theme-color" content="#4F6B2A">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="体重の記録">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="hd">
+  <a class="back" href="../">UBUGOE Lab</a>
+  <h1>体重の記録</h1>
+  <p class="lead">毎日の体重を1つ入れるだけで、7日の平均で流れが見えます。</p>
+</header>
+
+<main class="wrap">
+  <section class="lcd" aria-labelledby="lcdH">
+    <h2 id="lcdH" class="sr">いまの体重</h2>
+    <p class="lcd-cap" id="lcdCap">まだ記録がありません</p>
+    <p class="lcd-num" aria-live="polite"><b id="lcdW">--.-</b><small>kg</small></p>
+    <p class="lcd-sub" id="lcdSub">体重計に乗ったら、数字を入れてみてください。</p>
+    <button type="button" class="btn big" id="recBtn">今日の体重を記録</button>
+    <button type="button" class="lcd-link" id="otherBtn" hidden>別の日の分を記録</button>
+  </section>
+
+  <section class="stats" id="stats" hidden aria-label="平均と差">
+    <div class="st"><small>7日の平均</small><b id="sAvg">-</b><span id="sAvgSub"></span></div>
+    <div class="st"><small>前の7日との差</small><b id="sDiff">-</b><span id="sDiffSub"></span></div>
+    <div class="st"><small>目標との差</small><b id="sGoal">-</b><span id="sGoalSub"></span></div>
+  </section>
+
+  <div class="empty" id="empty" hidden>
+    <p class="empty-h">記録がたまると、ここにグラフが出ます。</p>
+    <p>点が毎日の体重、線が7日の平均です。日ごとに上がり下がりがあっても、線を見ると流れがつかめます。</p>
+    <button type="button" class="btn ghost" id="sampleBtn">例を見る</button>
+  </div>
+
+  <p class="sample-bar" id="sampleBar" hidden>例を表示しています。<button type="button" class="link" id="clearSample">例を消す</button></p>
+
+  <section class="chart" id="chartBox" hidden aria-labelledby="chH">
+    <div class="ch-top">
+      <h2 id="chH">グラフ</h2>
+      <div class="seg" role="group" aria-label="グラフの種類" id="metricSeg">
+        <button type="button" data-m="w" aria-pressed="true">体重</button>
+        <button type="button" data-m="f" aria-pressed="false">体脂肪率</button>
+      </div>
+    </div>
+    <div class="seg wide" role="group" aria-label="期間" id="rangeSeg">
+      <button type="button" data-r="28" aria-pressed="true">4週</button>
+      <button type="button" data-r="91" aria-pressed="false">3か月</button>
+      <button type="button" data-r="365" aria-pressed="false">1年</button>
+      <button type="button" data-r="0" aria-pressed="false">すべて</button>
+    </div>
+    <div class="plot" id="plot"></div>
+    <p class="legend"><span class="lg-dot"></span>毎日の記録 <span class="lg-line"></span>7日の平均 <span class="lg-goal" id="lgGoal" hidden></span><span id="lgGoalT" hidden>目標</span></p>
+    <p class="ch-note" id="chNote" role="status"></p>
+  </section>
+
+  <aside class="picks" id="picks" hidden aria-labelledby="pkH">
+    <h2 id="pkH">あると便利なもの</h2>
+    <ul id="pickList"></ul>
+    <p class="pk-note">リンクから買うと、運営に紹介料が入ることがあります。</p>
+  </aside>
+
+  <section class="hist" id="histBox" hidden aria-labelledby="hH">
+    <h2 id="hH">記録</h2>
+    <p class="hint">行を押すと直せます。</p>
+    <div id="hist"></div>
+    <button type="button" class="btn ghost small" id="moreBtn" hidden>もっと見る</button>
+  </section>
+
+  <details class="box" id="goalBox">
+    <summary>目標</summary>
+    <form id="goalForm" novalidate>
+      <p>目指す体重を自分で決めて入れると、グラフに点線で出ます。空にすると目標なしになります。</p>
+      <div class="row">
+        <label class="field inl"><span>目標（kg）</span><input id="goalIn" type="text" inputmode="decimal" autocomplete="off" placeholder="60.0"></label>
+        <button type="submit" class="btn small">保存</button>
+      </div>
+      <p class="err" id="goalErr" role="alert"></p>
+    </form>
+  </details>
+
+  <details class="box">
+    <summary>データの引っ越し</summary>
+    <p>記録はこの端末のブラウザにだけあります。機種変更のときは、ファイルに書き出して新しい端末で読み込んでください。</p>
+    <div class="row">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <p class="care">このアプリは記録とグラフだけで、体重の良し悪しの判定はしません。体のことで気になるときは、医師などの専門家に相談してください。</p>
+
+  <footer class="foot">
+    <p>体重の記録と目標は、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<dialog id="dlg" class="dlg" aria-labelledby="dH">
+  <form class="d-in" id="form" novalidate>
+    <h2 id="dH">体重を記録</h2>
+    <label class="field"><span>日付</span><input id="fDate" type="date" required></label>
+    <div class="wbox">
+      <button type="button" class="step" id="wMinus" aria-label="0.1kg減らす">−</button>
+      <label class="wlab"><span class="sr">体重（kg）</span><input id="fW" type="text" inputmode="decimal" autocomplete="off" placeholder="62.4" aria-describedby="wHelp"><small aria-hidden="true">kg</small></label>
+      <button type="button" class="step" id="wPlus" aria-label="0.1kg増やす">＋</button>
+    </div>
+    <p class="help" id="wHelp">「624」と打つと62.4kgになります。</p>
+    <p class="err" id="wErr" role="alert"></p>
+    <label class="field"><span>体脂肪率（%・なくてもかまいません）</span><input id="fF" type="text" inputmode="decimal" autocomplete="off" placeholder="24.5"></label>
+    <p class="err" id="fErr" role="alert"></p>
+    <fieldset class="seg-f">
+      <legend>いつ測ったか（なくてもかまいません）</legend>
+      <div class="chips" id="whenChips"></div>
+    </fieldset>
+    <label class="field"><span>メモ</span><input id="fMemo" type="text" maxlength="40" autocomplete="off" placeholder="外食が続いた"></label>
+    <p class="same" id="sameNote" role="status"></p>
+    <div class="acts">
+      <button class="btn" type="submit">記録する</button>
+      <button class="btn ghost" type="button" id="cancelBtn">キャンセル</button>
+      <button class="link danger" type="button" id="delBtn" hidden>削除</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>

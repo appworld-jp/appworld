@@ -1,0 +1,38 @@
+{
+  "name": "駐車場所メモ",
+  "short_name": "駐車場所メモ",
+  "description": "車を止めた階・エリア・番号・目印を、押すだけで残せます。止めてからの時間と、無料の時間の残りがわかり、帰りに迷いません。写真や位置情報は使いません。",
+  "lang": "ja",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1D2023",
+  "theme_color": "#1D2023",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

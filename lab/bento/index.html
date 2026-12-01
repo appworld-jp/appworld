@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>お弁当ローテ</title>
+<meta name="description" content="主菜・副菜・彩りの候補を登録しておくと、1週間ぶんのお弁当を重ならないように組みます。作り置きの印と、買い物メモのコピーつき。">
+<meta name="theme-color" content="#7E2F23">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="お弁当ローテ">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="hd">
+  <a class="back" href="../">UBUGOE Lab</a>
+  <h1>お弁当ローテ</h1>
+  <p class="lead">いつものおかずから、1週間ぶんのお弁当を重ならないように組みます。</p>
+</header>
+
+<main class="wrap">
+  <nav class="tabs" aria-label="表示">
+    <button type="button" class="tab" data-tab="week" aria-pressed="true">献立</button>
+    <button type="button" class="tab" data-tab="items" aria-pressed="false">おかずの候補<span id="cItems"></span></button>
+  </nav>
+
+  <section id="weekView" class="view" aria-label="献立">
+    <nav class="weeks" aria-label="週">
+      <button type="button" class="wk-b" id="wPrev" aria-label="前の週">‹</button>
+      <p class="wk" id="wLabel" aria-live="polite"></p>
+      <button type="button" class="wk-b" id="wNext" aria-label="次の週">›</button>
+    </nav>
+
+    <div class="empty" id="firstRun" hidden>
+      <p class="empty-h">まず、よく作るおかずを登録します。</p>
+      <p>主菜・副菜・彩りの候補を入れておくと、「1週間ぶんを組む」で同じおかずが続かない献立ができます。</p>
+      <div class="row center">
+        <button type="button" class="btn" id="firstItem">おかずを登録</button>
+        <button type="button" class="btn ghost" id="sampleBtn">例を入れる</button>
+      </div>
+    </div>
+
+    <div class="empty" id="weekEmpty" hidden>
+      <p class="empty-h" id="weekEmptyH">この週の献立はまだありません。</p>
+      <p id="weekEmptyP">候補から、同じおかずが重ならないように組みます。あとから1品ずつ変えられます。</p>
+      <div class="row center"><button type="button" class="btn big" id="makeBtn">1週間ぶんを組む</button></div>
+    </div>
+
+    <p class="sample-bar" id="sampleBar" hidden>例のおかずを表示しています。<button type="button" class="link" id="clearSample">例を消す</button></p>
+
+    <div id="plan" hidden>
+      <p class="note" id="planNote" role="status"></p>
+      <ol class="boxes" id="boxes"></ol>
+      <div class="row plan-acts">
+        <button type="button" class="btn" id="remakeBtn">組み直す</button>
+        <button type="button" class="btn ghost" id="clearPlan">この週を空にする</button>
+      </div>
+      <p class="hint">おかずを押すと、ほかの候補に変えたり、固定したりできます。固定したおかずは組み直しても変わりません。</p>
+
+      <section class="prep" id="prepBox" hidden aria-labelledby="prepH">
+        <h2 id="prepH">作り置きするもの</h2>
+        <ul id="prepList"></ul>
+      </section>
+
+      <section class="memo" aria-labelledby="memoH">
+        <h2 id="memoH">買い物メモ</h2>
+        <p class="memo-sub" id="memoSub"></p>
+        <textarea id="memoText" readonly rows="8" aria-label="買い物メモの文"></textarea>
+        <div class="row"><button type="button" class="btn" id="copyBtn">買い物メモをコピー</button></div>
+        <p class="msg" id="copyMsg" role="status"></p>
+      </section>
+
+      <aside class="picks" id="picks" hidden aria-labelledby="pkH">
+        <h2 id="pkH">あると便利なもの</h2>
+        <ul id="pickList"></ul>
+        <p class="pk-note">リンクから買うと、運営に紹介料が入ることがあります。</p>
+      </aside>
+    </div>
+
+    <details class="box" id="setBox">
+      <summary>組み方</summary>
+      <form id="setForm" novalidate>
+        <fieldset class="days-f">
+          <legend>お弁当の日</legend>
+          <div class="days" id="dayChecks"></div>
+        </fieldset>
+        <fieldset class="cnt-f">
+          <legend>1日に入れる数</legend>
+          <div id="cntRows"></div>
+        </fieldset>
+        <label class="field inline"><span>作り置きのおかずは、1週間に</span>
+          <select id="prepMax"><option value="1">1回</option><option value="2">2回</option><option value="3">3回</option><option value="4">4回</option></select>
+          <span>まで使う</span></label>
+        <label class="check"><input type="checkbox" id="avoidLast"><span>前の週と同じおかずも、なるべく避ける</span></label>
+        <p class="err" id="setErr" role="alert"></p>
+        <div class="row"><button type="submit" class="btn">保存</button></div>
+      </form>
+    </details>
+  </section>
+
+  <section id="itemsView" class="view" aria-label="おかずの候補" hidden>
+    <div class="empty" id="itemsEmpty" hidden>
+      <p class="empty-h">おかずの候補はまだありません。</p>
+      <p>名前と種類（主菜・副菜・彩り）を入れるだけで登録できます。材料を書いておくと、買い物メモに入ります。</p>
+      <div class="row center">
+        <button type="button" class="btn" id="firstItem2">おかずを登録</button>
+        <button type="button" class="btn ghost" id="sampleBtn2">例を入れる</button>
+      </div>
+    </div>
+    <div id="itemGroups"></div>
+  </section>
+
+  <details class="box">
+    <summary>データの引っ越し</summary>
+    <p>おかずの候補と献立は、この端末のブラウザにだけあります。機種変更のときは、ファイルに書き出して新しい端末で読み込んでください。</p>
+    <div class="row">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <footer class="foot">
+    <p>おかずの候補と献立は、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<button type="button" class="fab" id="addBtn" hidden><span aria-hidden="true">＋</span>おかず</button>
+
+<dialog id="iDlg" class="dlg" aria-labelledby="iH">
+  <form class="d-in" id="iForm" novalidate>
+    <h2 id="iH">おかずを登録</h2>
+    <label class="field"><span>名前</span><input id="iName" type="text" maxlength="20" autocomplete="off" placeholder="鶏の照り焼き"></label>
+    <fieldset class="seg-f">
+      <legend>種類</legend>
+      <div class="chips" id="slotChips"></div>
+    </fieldset>
+    <fieldset class="seg-f">
+      <legend>色（なくてもかまいません）</legend>
+      <div class="chips" id="colorChips"></div>
+    </fieldset>
+    <label class="check"><input type="checkbox" id="iPrep"><span>作り置きできる</span></label>
+    <label class="field"><span>材料（買い物メモに入ります）</span><input id="iMats" type="text" maxlength="80" autocomplete="off" placeholder="鶏もも肉、しょうゆ、みりん"></label>
+    <p class="err" id="iErr" role="alert"></p>
+    <div class="acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="iCancel">キャンセル</button>
+      <button class="link danger" type="button" id="iDel" hidden>削除</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="cDlg" class="dlg" aria-labelledby="cH">
+  <div class="d-in">
+    <h2 id="cH">おかずを変える</h2>
+    <p class="c-now" id="cNow"></p>
+    <ul class="c-list" id="cList"></ul>
+    <label class="check"><input type="checkbox" id="cLock"><span>固定する（組み直しても変えない）</span></label>
+    <div class="acts">
+      <button class="btn ghost" type="button" id="cClose">閉じる</button>
+      <button class="link danger" type="button" id="cEmpty">空にする</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>

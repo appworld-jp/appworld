@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>保険の一覧表</title>
+<meta name="description" content="家族が入っている保険の種類、会社、保障の内容、保険料、更新日と満期日を1枚にまとめます。月と年の保険料の合計、更新が近い保険がわかります。">
+<meta name="theme-color" content="#1E5A52">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="保険の一覧表">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="hd">
+  <a class="back" href="../">UBUGOE Lab</a>
+  <h1>保険の一覧表</h1>
+  <p class="lead">家族の誰が、どこの保険に入っているかを1枚にまとめておけます。</p>
+</header>
+
+<main class="wrap">
+  <section class="ledger" aria-labelledby="sumH">
+    <h2 id="sumH" class="ledger-h">保険料の合計</h2>
+    <div class="ledger-row">
+      <p class="lg-c"><small>月あたり</small><b id="sMonth">0円</b></p>
+      <p class="lg-c"><small>年あたり</small><b id="sYear">0円</b></p>
+      <p class="lg-c"><small>件数</small><b id="sCount">0件</b></p>
+    </div>
+    <p class="ledger-sub" id="sSub" aria-live="polite"></p>
+  </section>
+
+  <nav class="who" id="whoTabs" aria-label="家族で絞る" hidden></nav>
+
+  <section class="soon" id="soon" aria-labelledby="soonH" hidden>
+    <h2 id="soonH" class="sec-h">90日以内の更新・満期</h2>
+    <ul id="soonList"></ul>
+  </section>
+
+  <section class="list-sec" aria-labelledby="listH">
+    <h2 id="listH" class="sr">保険の一覧</h2>
+    <div class="empty" id="empty" hidden>
+      <p class="empty-h">入っている保険を1件ずつ足していきましょう。</p>
+      <p>保険証券や、保険会社から届くお知らせを手元に置くと書きやすいです。証券番号は書かなくてかまいません。</p>
+      <div class="row center">
+        <button type="button" class="btn" id="firstAdd">保険を追加</button>
+        <button type="button" class="btn ghost" id="sampleBtn">例を見る</button>
+      </div>
+    </div>
+    <p class="sample-bar" id="sampleBar" hidden>例を表示しています。<button type="button" class="link" id="clearSample">例を消す</button></p>
+    <ul class="cards" id="list"></ul>
+    <div class="row" id="listActs" hidden>
+      <button type="button" class="btn ghost small" id="copyBtn">一覧を文字でコピー</button>
+    </div>
+    <p class="msg" id="copyMsg" role="status"></p>
+    <aside class="picks" id="picks" hidden aria-labelledby="pkH">
+      <h2 id="pkH">あると便利なもの</h2>
+      <ul id="pickList"></ul>
+      <p class="pk-note">リンクから買うと、運営に紹介料が入ることがあります。</p>
+    </aside>
+  </section>
+
+  <p class="caution">保険の内容は、保険証券や保険会社の案内で確かめてください。このアプリは、保険のおすすめや良し悪しの判断はしません。見直しが気になるときは、保険会社や専門家に相談してください。</p>
+
+  <details class="box">
+    <summary>データの引っ越し</summary>
+    <p>記録はこの端末のブラウザにだけあります。機種変更のときは、ファイルに書き出して新しい端末で読み込んでください。書き出したファイルは、人に渡さないよう気をつけてください。</p>
+    <div class="row">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <footer class="foot">
+    <p>保険の一覧は、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<button type="button" class="fab" id="addBtn" hidden><span aria-hidden="true">＋</span>保険を追加</button>
+
+<dialog id="dlg" class="dlg" aria-labelledby="dH">
+  <form class="d-in" id="form" novalidate>
+    <h2 id="dH">保険を追加</h2>
+    <p class="no-num">証券番号やパスワードは書かないでください。番号は証券で確かめれば十分です。</p>
+    <fieldset class="seg-f">
+      <legend>誰の保険</legend>
+      <div class="chips" id="whoChips"></div>
+    </fieldset>
+    <fieldset class="seg-f">
+      <legend>種類</legend>
+      <div class="chips" id="kindChips"></div>
+    </fieldset>
+    <p class="err" id="kindErr" role="alert"></p>
+    <label class="field"><span>保険会社</span><input id="fCompany" type="text" maxlength="30" autocomplete="off" list="companies" placeholder="さくら生命"></label>
+    <datalist id="companies"></datalist>
+    <label class="field"><span>商品名（なくてもかまいません）</span><input id="fName" type="text" maxlength="30" autocomplete="off" placeholder="医療保険 ずっと安心"></label>
+    <label class="field"><span>保障の内容</span><textarea id="fCover" rows="3" maxlength="300" placeholder="入院1日5,000円、手術1回5万円。先進医療の特約あり。"></textarea></label>
+    <fieldset class="seg-f">
+      <legend>保険料の払い方</legend>
+      <div class="chips pay" id="payChips"></div>
+    </fieldset>
+    <label class="field" id="premWrap"><span id="premLabel">保険料（円）</span><input id="fPrem" type="text" inputmode="numeric" autocomplete="off" placeholder="3200"></label>
+    <div class="two">
+      <label class="field"><span>次の更新日</span><input id="fRenew" type="date"></label>
+      <label class="field"><span>満期日</span><input id="fMature" type="date"></label>
+    </div>
+    <label class="field"><span>連絡先（請求や事故のとき）</span><input id="fContact" type="text" maxlength="40" autocomplete="off" placeholder="さくら生命 お客さま窓口 0120-000-000"></label>
+    <label class="field"><span>メモ</span><input id="fMemo" type="text" maxlength="60" autocomplete="off" placeholder="会社の団体保険。退職したら切れる。"></label>
+    <p class="warn" id="numWarn" role="alert"></p>
+    <p class="err" id="err" role="alert"></p>
+    <div class="acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="cancelBtn">キャンセル</button>
+      <button class="link danger" type="button" id="delBtn" hidden>削除</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>

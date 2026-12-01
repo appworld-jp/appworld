@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>車のメンテ帳</title>
+<meta name="description" content="オイル交換やタイヤの履き替え、点検・車検の記録を残し、次にやる目安を距離か日付で決めておけます。目安の近い順に並ぶので、やり忘れを防げます。">
+<meta name="theme-color" content="#2B2D31">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="車のメンテ帳">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="hd">
+  <div class="hd-in">
+    <a class="back" href="../">UBUGOE Lab</a>
+    <h1>車のメンテ帳</h1>
+    <p class="lead">オイルやタイヤ、点検の記録と、次にやる時期をまとめておけます。</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="empty" id="empty" hidden aria-labelledby="emptyH">
+    <p class="empty-h" id="emptyH">まず、車の呼び名を入れてください。</p>
+    <p>オイル交換やタイヤの履き替えを記録すると、次にやる時期が近い順に並びます。</p>
+    <form class="start" id="startForm" novalidate>
+      <label class="field"><span>車の呼び名</span><input id="startName" type="text" maxlength="20" autocomplete="off" placeholder="白いフィット"></label>
+      <label class="field"><span>いまの走行距離（km・なくてもかまいません）</span><input id="startOdo" type="text" inputmode="numeric" autocomplete="off" placeholder="42800"></label>
+      <p class="err" id="startErr" role="alert"></p>
+      <div class="row">
+        <button type="submit" class="btn">はじめる</button>
+        <button type="button" class="btn ghost" id="sampleBtn">例を見る</button>
+      </div>
+    </form>
+  </section>
+
+  <p class="sample-bar" id="sampleBar" hidden>例を表示しています。<button type="button" class="link" id="clearSample">例を消す</button></p>
+
+  <div id="carView" hidden>
+    <nav class="cars" id="cars" aria-label="車"></nav>
+
+    <section class="meter" aria-labelledby="carName">
+      <div class="meter-l">
+        <h2 id="carName"></h2>
+        <p class="odo" id="odo"></p>
+        <p class="odo-s" id="odoSub"></p>
+      </div>
+      <div class="meter-r">
+        <button type="button" class="btn ghost small" id="odoBtn">距離を更新</button>
+        <button type="button" class="link" id="carEdit">名前を直す</button>
+      </div>
+    </section>
+    <form class="odo-f" id="odoForm" hidden novalidate>
+      <label class="field"><span>いまの走行距離（km）</span><input id="odoIn" type="text" inputmode="numeric" autocomplete="off" placeholder="45210"></label>
+      <div class="row">
+        <button type="submit" class="btn small">更新</button>
+        <button type="button" class="btn ghost small" id="odoCancel">やめる</button>
+      </div>
+      <p class="err" id="odoErr" role="alert"></p>
+    </form>
+
+    <button type="button" class="add" id="addBtn"><span aria-hidden="true">＋</span>記録する</button>
+
+    <section aria-labelledby="dueH" class="sec">
+      <h2 id="dueH" class="sec-h">次の目安</h2>
+      <p class="hint" id="dueEmpty" hidden>記録するときに「次の目安」を入れると、ここに並びます。</p>
+      <ul class="stickers" id="dueList" aria-live="polite"></ul>
+    </section>
+
+    <section aria-labelledby="logH" class="sec">
+      <h2 id="logH" class="sec-h">記録</h2>
+      <p class="hint" id="logEmpty" hidden>まだ記録がありません。「記録する」から、最後にやったオイル交換などを入れてみてください。</p>
+      <div id="logList"></div>
+      <aside class="picks" id="picks" hidden aria-label="あると便利なもの"></aside>
+    </section>
+  </div>
+
+  <details class="box">
+    <summary>データの引っ越し</summary>
+    <p>記録はこの端末のブラウザにだけあります。機種変更のときは、ファイルに書き出して新しい端末で読み込んでください。</p>
+    <div class="row">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <footer class="foot">
+    <p>車とメンテナンスの記録は、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<dialog id="rDlg" class="dlg" aria-labelledby="rH">
+  <form class="d-in" id="rForm" novalidate>
+    <h2 id="rH">記録する</h2>
+    <fieldset class="f-set">
+      <legend>やったこと</legend>
+      <div class="chips" id="kindChips"></div>
+    </fieldset>
+    <div class="two">
+      <label class="field"><span>日付</span><input id="rDate" type="date"></label>
+      <label class="field"><span>走行距離（km）</span><input id="rKm" type="text" inputmode="numeric" autocomplete="off" placeholder="45210"></label>
+    </div>
+    <div class="two">
+      <label class="field"><span>費用（円）</span><input id="rCost" type="text" inputmode="numeric" autocomplete="off" placeholder="4800"></label>
+      <label class="field"><span>お店</span><input id="rShop" type="text" maxlength="20" autocomplete="off" list="shops" placeholder="駅前のスタンド"></label>
+    </div>
+    <datalist id="shops"></datalist>
+    <label class="field"><span>メモ</span><input id="rNote" type="text" maxlength="60" autocomplete="off" placeholder="0W-20、フィルターも交換"></label>
+    <fieldset class="f-set next">
+      <legend>次の目安（どちらか、または両方）</legend>
+      <label class="field"><span>あと何km走ったら</span><input id="rNextKm" type="text" inputmode="numeric" autocomplete="off" placeholder="5000"></label>
+      <label class="field"><span>日付</span><input id="rNextDate" type="date"></label>
+      <div class="quick" id="quick"></div>
+      <p class="f-note" id="nextNote"></p>
+    </fieldset>
+    <p class="err" id="rErr" role="alert"></p>
+    <div class="acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="rCancel">キャンセル</button>
+      <button class="link danger" type="button" id="rDel" hidden>この記録を消す</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="cDlg" class="dlg" aria-labelledby="cH">
+  <form class="d-in" id="cForm" novalidate>
+    <h2 id="cH">車を追加</h2>
+    <label class="field"><span>車の呼び名</span><input id="cName" type="text" maxlength="20" autocomplete="off" placeholder="軽トラ"></label>
+    <label class="field"><span>いまの走行距離（km・なくてもかまいません）</span><input id="cOdo" type="text" inputmode="numeric" autocomplete="off" placeholder="88000"></label>
+    <p class="err" id="cErr" role="alert"></p>
+    <div class="acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="cCancel">キャンセル</button>
+      <button class="link danger" type="button" id="cDel" hidden>この車と記録を消す</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>

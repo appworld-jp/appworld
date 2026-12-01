@@ -1,0 +1,38 @@
+{
+  "name": "支払いの期限帳",
+  "short_name": "支払いの期限帳",
+  "description": "税金や保険料、学費、年払いのサブスクなど、年に数回の支払いを期限の近い順に並べます。払ったら済みにして、毎年くり返す物は翌年に写せます。",
+  "lang": "ja",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#5B4636",
+  "theme_color": "#5B4636",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

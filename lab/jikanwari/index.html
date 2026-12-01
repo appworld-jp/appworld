@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>時間割</title>
+<meta name="description" content="曜日と時限の時間割に、教室や先生、持ち物のメモを入れておけます。今日と明日の時間割を大きく表示し、学期ごとに切り替えられます。">
+<meta name="theme-color" content="#1F4D3A">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="時間割">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="hd">
+  <div class="hd-in">
+    <a class="back" href="../">UBUGOE Lab</a>
+    <h1>時間割</h1>
+    <p class="lead">今日と明日の授業と持ち物が、ひと目でわかります。</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="first" id="first" hidden aria-labelledby="firstH">
+    <div class="first-art" aria-hidden="true">
+      <span class="fa t0">国語</span><span class="fa t1">算数</span><span class="fa t7">体育</span><span class="fa t5">音楽</span>
+    </div>
+    <h2 id="firstH">まず、時間割を1つ作りましょう。</h2>
+    <p>学期の名前と、授業のある曜日、何時間目まであるかを決めると、1週間の表ができます。</p>
+    <div class="row center">
+      <button type="button" class="btn" id="startBtn">時間割を作る</button>
+      <button type="button" class="btn ghost" id="sampleBtn">例を見る</button>
+    </div>
+  </section>
+
+  <div id="main" hidden>
+    <div class="terms" role="group" aria-label="時間割の切り替え">
+      <div class="term-list" id="termList"></div>
+      <button type="button" class="term-add" id="termAdd" aria-label="時間割を追加">＋</button>
+    </div>
+    <p class="sample-bar" id="sampleBar" hidden>例を表示しています。<button type="button" class="link" id="clearSample">例を消す</button></p>
+
+    <nav class="tabs" aria-label="表示">
+      <button type="button" class="tab" data-tab="day" aria-pressed="true">今日・明日</button>
+      <button type="button" class="tab" data-tab="week" aria-pressed="false">1週間</button>
+      <button type="button" class="tab" data-tab="subj" aria-pressed="false">教科</button>
+      <button type="button" class="tab" data-tab="set" aria-pressed="false">設定</button>
+    </nav>
+
+    <section id="dayView" class="view" aria-label="今日と明日">
+      <div class="empty" id="dayEmpty" hidden>
+        <p class="empty-h">1週間の表に、教科を入れてください。</p>
+        <p>マスを押すと、教科と教室、持ち物のメモを入れられます。</p>
+        <div class="row center"><button type="button" class="btn" id="goWeek">表に入れる</button></div>
+      </div>
+      <div class="days" id="days" aria-live="polite"></div>
+      <aside class="picks" id="picks" hidden aria-labelledby="pkH">
+        <h2 id="pkH">あると便利なもの</h2>
+        <ul id="pickList"></ul>
+        <p class="pk-note">リンクから買うと、運営に紹介料が入ることがあります。</p>
+      </aside>
+    </section>
+
+    <section id="weekView" class="view" aria-label="1週間" hidden>
+      <p class="hint">マスを押すと入れられます。</p>
+      <div class="grid-wrap"><table class="grid" id="grid"></table></div>
+    </section>
+
+    <section id="subjView" class="view" aria-label="教科" hidden>
+      <p class="note">教科ごとに「いつもの持ち物」を入れておくと、その教科がある日の持ち物にまとめて出ます。</p>
+      <ul class="subj-list" id="subjList"></ul>
+      <p class="empty-s" id="subjEmpty" hidden>表に教科を入れると、ここに並びます。</p>
+      <p class="msg" id="subjMsg" role="status"></p>
+    </section>
+
+    <section id="setView" class="view" aria-label="設定" hidden>
+      <div class="card">
+        <h2 class="card-h" id="setTermH"></h2>
+        <p class="sub" id="setTermSub"></p>
+        <div class="row">
+          <button type="button" class="btn ghost small" id="editTerm">名前・曜日・時限を変える</button>
+        </div>
+      </div>
+      <form class="card" id="timeForm" novalidate>
+        <h2 class="card-h">授業の時間</h2>
+        <p class="sub">時間を入れると、今日の表で「いま」と「つぎ」の授業がわかります。空のままでもかまいません。</p>
+        <div class="times" id="timeRows"></div>
+        <p class="err" id="timeErr" role="alert"></p>
+        <div class="row"><button type="submit" class="btn">時間を保存</button></div>
+      </form>
+    </section>
+  </div>
+
+  <details class="box">
+    <summary>データの引っ越し</summary>
+    <p>時間割はこの端末のブラウザにだけあります。機種変更のときは、ファイルに書き出して新しい端末で読み込んでください。</p>
+    <div class="row">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <footer class="foot">
+    <p>時間割と持ち物のメモは、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<dialog id="cDlg" class="dlg" aria-labelledby="cH">
+  <form class="d-in" id="cForm" novalidate>
+    <h2 id="cH"></h2>
+    <fieldset class="seg-f">
+      <legend>教科</legend>
+      <div class="chips" id="subjChips"></div>
+    </fieldset>
+    <p class="err" id="cErr" role="alert"></p>
+    <div class="two">
+      <label class="field"><span>教室</span><input id="cRoom" type="text" maxlength="20" autocomplete="off" placeholder="理科室"></label>
+      <label class="field"><span>先生</span><input id="cTeacher" type="text" maxlength="20" autocomplete="off" placeholder="森先生"></label>
+    </div>
+    <label class="field"><span>この時間のメモ・持ち物</span><input id="cMemo" type="text" maxlength="40" autocomplete="off" placeholder="リコーダー"></label>
+    <p class="fill-note" id="cItems"></p>
+    <div class="acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="cNext">保存して次へ</button>
+      <button class="btn ghost" type="button" id="cCancel">キャンセル</button>
+      <button class="link danger" type="button" id="cClear" hidden>空きにする</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="tDlg" class="dlg" aria-labelledby="tH">
+  <form class="d-in" id="tForm" novalidate>
+    <h2 id="tH">時間割を作る</h2>
+    <fieldset class="seg-f">
+      <legend>名前</legend>
+      <div class="chips" id="nameChips"></div>
+    </fieldset>
+    <fieldset class="seg-f">
+      <legend>授業のある曜日</legend>
+      <div class="wd" id="wdBox"></div>
+    </fieldset>
+    <label class="field"><span>何時間目まで</span>
+      <select id="tPeriods"></select>
+    </label>
+    <label class="field" id="tCopyF"><span>ほかの時間割から写す</span>
+      <select id="tCopy"></select>
+    </label>
+    <p class="err" id="tErr" role="alert"></p>
+    <div class="acts">
+      <button class="btn" type="submit" id="tSave">作る</button>
+      <button class="btn ghost" type="button" id="tCancel">キャンセル</button>
+      <button class="link danger" type="button" id="tDel" hidden>この時間割を削除</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>

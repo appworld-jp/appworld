@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>花粉メモ</title>
+<meta name="description" content="くしゃみ・鼻・目などの症状を、毎日3段階で押して記録。飲んだ薬や外出、天気、その日の花粉の量のメモもつけられ、1週間の流れが小さなグラフで見えます。">
+<meta name="theme-color" content="#2F5A3A">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="花粉メモ">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="top">
+  <div class="top-in">
+    <a class="back" href="../">UBUGOE Lab</a>
+    <h1><span class="h-grain" aria-hidden="true"></span>花粉メモ</h1>
+    <p class="lead">毎日の症状を押すだけで、つらい日と薬の効き方が見えてきます。</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="day" aria-labelledby="dayH">
+    <div class="day-head">
+      <h2 id="dayH"><span id="dayLabel">今日</span>の記録</h2>
+      <div class="day-nav">
+        <button type="button" class="dn" id="prevDay" aria-label="前の日">‹</button>
+        <input type="date" id="dayInput" aria-label="記録する日">
+        <button type="button" class="dn" id="nextDay" aria-label="次の日">›</button>
+      </div>
+    </div>
+    <p class="guide" id="guide">症状の強さを押してください。押すとすぐに保存されます。</p>
+
+    <div class="syms" id="syms" role="group" aria-label="症状"></div>
+    <div class="sym-add" id="symAdd"></div>
+
+    <div class="sub-f">
+      <h3>飲んだ薬・使った薬</h3>
+      <div class="chips" id="medChips" role="group" aria-label="飲んだ薬・使った薬"></div>
+    </div>
+    <div class="sub-f">
+      <h3>外出</h3>
+      <div class="chips" id="outChips" role="group" aria-label="外出"></div>
+    </div>
+    <div class="sub-f">
+      <h3>天気</h3>
+      <div class="chips" id="wxChips" role="group" aria-label="天気"></div>
+    </div>
+    <div class="sub-f">
+      <h3>花粉の量 <small>天気予報などで見た量</small></h3>
+      <div class="chips" id="polChips" role="group" aria-label="花粉の量"></div>
+    </div>
+    <label class="memo-f"><span>メモ</span><input type="text" id="note" maxlength="60" autocomplete="off" placeholder="夕方から目がかゆい。窓を開けた"></label>
+    <div class="day-foot">
+      <p class="saved" id="saved" role="status" aria-live="polite"></p>
+      <button type="button" class="link-danger" id="delDay" hidden>この日の記録を消す</button>
+    </div>
+  </section>
+
+  <aside class="picks" id="picks" hidden></aside>
+
+  <section class="week" aria-labelledby="weekH">
+    <div class="week-head">
+      <h2 id="weekH">1週間の流れ</h2>
+      <div class="day-nav">
+        <button type="button" class="dn" id="prevWeek" aria-label="前の週">‹</button>
+        <span class="wk-range" id="weekRange"></span>
+        <button type="button" class="dn" id="nextWeek" aria-label="次の週">›</button>
+      </div>
+    </div>
+    <div class="chart" id="chart" aria-hidden="true"></div>
+    <p class="wk-sum" id="weekSum" aria-live="polite"></p>
+    <ul class="legend" id="legend" aria-hidden="true"></ul>
+    <div class="empty" id="empty" hidden>
+      <p>記録した日が増えると、ここに症状の重さが棒で並びます。</p>
+      <button type="button" class="btn ghost small" id="sampleBtn">例を見る</button>
+    </div>
+    <div class="sample-bar" id="sampleBar" hidden>
+      <p>例の記録が入っています。</p>
+      <button type="button" class="btn ghost small" id="clearSample">例を消す</button>
+    </div>
+  </section>
+
+  <section class="hist" id="histSec" aria-labelledby="histH" hidden>
+    <h2 id="histH">これまでの記録</h2>
+    <ol class="hist-list" id="histList"></ol>
+    <button type="button" class="btn ghost small" id="moreHist" hidden>もっと見る</button>
+  </section>
+
+  <details class="tips">
+    <summary>このアプリについて</summary>
+    <ul>
+      <li>花粉の飛散の予報は出しません。天気予報などで見た量を、自分で入れてください。</li>
+      <li>症状の重さは、押した強さを足した数で棒の高さにしています（少し＝1、まあまあ＝2、つらい＝3）。</li>
+      <li>薬の選び方や飲み方の助言はしません。症状がつらいとき、いつもと違うときは、医師や薬剤師に相談してください。</li>
+    </ul>
+  </details>
+
+  <details class="move">
+    <summary>データの引っ越し</summary>
+    <p>記録はこの端末にだけあります。機種変更のときは、ファイルに書き出して、新しい端末で読み込みます。</p>
+    <div class="row-btns">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <footer class="foot">
+    <p>花粉の記録は、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>
