@@ -31,6 +31,7 @@ from check_listing import CATEGORIES, COLOR_RE, PLATFORMS, check_icon, load_all
 HERE = pathlib.Path(__file__).resolve().parent
 SITE_NAME = "UBUGOE"
 CONTACT_EMAIL = "contact@ubugoe.jp"
+X_URL = "https://x.com/ubugoe_jp"  # 運営の X。毎朝・毎晩アプリを1つずつ紹介している（D-030）
 TAGLINE = "AIで作られたアプリが集まる場所"
 JST = timezone(timedelta(hours=9))
 RAIL_SIZE = 12        # listings in the home page's 新着 rail
@@ -181,6 +182,7 @@ def footer(root: str) -> str:
             '<nav aria-label="サイトの情報">'
             f'<a href="{root}about.html">このサイトについて</a><a href="{root}about.html#terms">掲載規約</a>'
             f'<a href="{root}about.html#privacy">プライバシーポリシー</a><a href="{root}feed.xml">RSS</a>'
+            f'<a href="{X_URL}" rel="me noopener">X（@ubugoe_jp）</a>'
             "</nav></div></footer>")
 
 

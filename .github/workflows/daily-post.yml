@@ -21,6 +21,10 @@ on:
         type: choice
         options: ["0", "1"]
         default: "0"
+      text:
+        description: "お知らせを1回だけ投稿するときの本文（空なら、選んだ回の通常の投稿）。改行は \\n と書く"
+        type: string
+        default: ""
 permissions:
   contents: read           # read-only: the job can't change the repository
   actions: read            # the guard reads this workflow's earlier runs
@@ -46,4 +50,5 @@ jobs:
           X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
           X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
           TZ: Asia/Tokyo
-        run: python3 automation/x_daily_post.py --post --slot "${{ steps.guard.outputs.slot }}" --site-url "${{ vars.SITE_URL }}"
+          ANNOUNCE: ${{ inputs.text }}   # 本文は環境変数で渡し、シェルのコマンドに埋め込まない
+        run: python3 automation/x_daily_post.py --post --slot "${{ steps.guard.outputs.slot }}" --site-url "${{ vars.SITE_URL }}" --text "$ANNOUNCE"

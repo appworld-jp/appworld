@@ -132,6 +132,7 @@ if __name__ == "__main__":
     ap.add_argument("--today", type=date.fromisoformat, default=date.today())
     ap.add_argument("--site-url", required=True)
     ap.add_argument("--slot", default="0", choices=["0", "1", "auto"], help="0=朝（新着を優先）、1=夜（今日のアプリ）。auto は15時以降なら夜")
+    ap.add_argument("--text", default="", help="お知らせを1回だけ投稿するときの本文（手で動かすときだけ。空なら通常の投稿）")
     ap.add_argument("--post", action="store_true", help="実際に投稿する（指定しなければ表示だけ）")
     ap.add_argument("--include-samples", action="store_true", help="試験用: サンプルも対象にする（投稿はしない）")
     args = ap.parse_args()
@@ -140,6 +141,14 @@ if __name__ == "__main__":
         if args.post:
             sys.exit("サンプルは投稿しない")
         apps = [{**a, "sample": False} for a in apps]
+    if args.text.strip():  # お知らせ（手で動かしたときだけ）。長さを確かめて、そのまま出す
+        text = args.text.strip().replace("\\n", "\n")
+        if weight(text) > MAX_WEIGHT:
+            sys.exit(f"長すぎる（{weight(text)} / {MAX_WEIGHT}）")
+        print(text); print(f"\n（長さ {weight(text)} / {MAX_WEIGHT}）")
+        if args.post:
+            post(text)
+        sys.exit(0)
     slot = (1 if time.localtime().tm_hour >= 15 else 0) if args.slot == "auto" else int(args.slot)
     text = compose(apps, args.today, args.site_url) if slot == 0 else None
     if text is None:
