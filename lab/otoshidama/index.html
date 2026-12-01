@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>お年玉帳</title>
+<meta name="description" content="お年玉をあげた相手と金額、もらった分を年ごとに記録します。合計と去年との比べ、ポチ袋の枚数がわかり、学年ごとの金額を家の決まりとして保存できます。">
+<meta name="theme-color" content="#26407A">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="お年玉帳">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="hd">
+  <a class="back" href="../">UBUGOE Lab</a>
+  <h1>お年玉帳</h1>
+  <p class="lead">誰にいくらあげたか、もらったかを、毎年残しておけます。</p>
+</header>
+
+<main class="wrap">
+  <nav class="years" aria-label="年">
+    <button type="button" class="yr-b" id="yPrev" aria-label="前の年">‹</button>
+    <p class="yr" id="yLabel" aria-live="polite"></p>
+    <button type="button" class="yr-b" id="yNext" aria-label="次の年">›</button>
+  </nav>
+
+  <section class="sum" aria-labelledby="sumH">
+    <h2 id="sumH" class="sr">この年の合計</h2>
+    <div class="sum-row">
+      <div class="sum-c give">
+        <small>あげる</small>
+        <b id="sGive">0円</b>
+        <span id="sGiveSub"></span>
+      </div>
+      <div class="sum-c recv">
+        <small>もらった</small>
+        <b id="sRecv">0円</b>
+        <span id="sRecvSub"></span>
+      </div>
+    </div>
+    <div class="prep" id="prep" hidden>
+      <p class="prep-h">用意するもの</p>
+      <p class="prep-l" id="prepBags"></p>
+      <p class="prep-l" id="prepBills"></p>
+      <p class="prep-note">お札は大きいほうから数えた場合の枚数です。</p>
+    </div>
+  </section>
+
+  <nav class="tabs" aria-label="表示">
+    <button type="button" class="tab" data-tab="give" aria-pressed="true">あげる<span id="cGive"></span></button>
+    <button type="button" class="tab" data-tab="recv" aria-pressed="false">もらった<span id="cRecv"></span></button>
+    <button type="button" class="tab" data-tab="rule" aria-pressed="false">家の決まり</button>
+  </nav>
+
+  <section id="giveView" class="view" aria-label="あげる">
+    <div class="empty" id="giveEmpty" hidden>
+      <p class="empty-h" id="giveEmptyH">お年玉をあげる相手を入れてみてください。</p>
+      <p id="giveEmptyP">名前と学年、金額を入れると、合計とポチ袋の枚数がわかります。</p>
+      <div class="row center">
+        <button type="button" class="btn" id="copyLast" hidden>去年の相手を写す</button>
+        <button type="button" class="btn" id="firstGive">相手を追加</button>
+        <button type="button" class="btn ghost" id="sampleBtn">例を見る</button>
+      </div>
+    </div>
+    <p class="sample-bar" id="sampleBar" hidden>例を表示しています。<button type="button" class="link" id="clearSample">例を消す</button></p>
+    <ul class="bags" id="giveList"></ul>
+    <p class="hint" id="giveHint" hidden>袋を押すと直せます。渡したら、袋の下の「渡す前」を押すと「渡した」に変わります。</p>
+    <aside class="picks" id="picks" hidden aria-labelledby="pkH">
+      <h2 id="pkH">あると便利なもの</h2>
+      <ul id="pickList"></ul>
+      <p class="pk-note">リンクから買うと、運営に紹介料が入ることがあります。</p>
+    </aside>
+  </section>
+
+  <section id="recvView" class="view" aria-label="もらった" hidden>
+    <div class="empty" id="recvEmpty" hidden>
+      <p class="empty-h">もらったお年玉を入れておくと、来年のお返しの目安になります。</p>
+      <p>誰から、家族の誰が、いくらもらったかを残せます。</p>
+      <div class="row center"><button type="button" class="btn" id="firstRecv">もらった分を追加</button></div>
+    </div>
+    <ul class="rlist" id="recvList"></ul>
+    <div class="byfrom" id="byFrom" hidden>
+      <h3 class="sub-h">くれた人ごと</h3>
+      <ul class="rlist small" id="byFromList"></ul>
+    </div>
+  </section>
+
+  <section id="ruleView" class="view" aria-label="家の決まり" hidden>
+    <p class="note">学年ごとの金額を決めておくと、相手を追加するときに自動で入ります。世間の相場ではなく、家で決めた額を入れてください。空のままでもかまいません。</p>
+    <form id="ruleForm" class="rules" novalidate>
+      <div id="ruleRows"></div>
+      <p class="err" id="ruleErr" role="alert"></p>
+      <div class="row"><button type="submit" class="btn">決まりを保存</button></div>
+    </form>
+  </section>
+
+  <details class="box">
+    <summary>データの引っ越し</summary>
+    <p>記録はこの端末のブラウザにだけあります。機種変更のときは、ファイルに書き出して新しい端末で読み込んでください。</p>
+    <div class="row">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <footer class="foot">
+    <p>お年玉の記録と家の決まりは、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<button type="button" class="fab" id="addBtn"><span aria-hidden="true">＋</span><span id="addTxt">追加</span></button>
+
+<dialog id="gDlg" class="dlg" aria-labelledby="gH">
+  <form class="d-in" id="gForm" novalidate>
+    <h2 id="gH">あげる相手を追加</h2>
+    <label class="field"><span>名前</span><input id="gName" type="text" maxlength="20" autocomplete="off" list="names" placeholder="はると"></label>
+    <datalist id="names"></datalist>
+    <p class="fill-note" id="gFillNote" role="status"></p>
+    <fieldset class="seg-f">
+      <legend>続柄</legend>
+      <div class="chips" id="relChips"></div>
+    </fieldset>
+    <fieldset class="seg-f">
+      <legend>学年や年齢</legend>
+      <div class="chips stages" id="stageChips"></div>
+    </fieldset>
+    <label class="field"><span>金額（円）</span><input id="gAmt" type="text" inputmode="numeric" autocomplete="off" placeholder="3000"></label>
+    <p class="amt-hint" id="gAmtHint"></p>
+    <label class="field"><span>メモ</span><input id="gMemo" type="text" maxlength="40" autocomplete="off" placeholder="1月2日に実家で"></label>
+    <label class="check"><input type="checkbox" id="gGiven"><span>もう渡した</span></label>
+    <p class="err" id="gErr" role="alert"></p>
+    <div class="acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="gCancel">キャンセル</button>
+      <button class="link danger" type="button" id="gDel" hidden>削除</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="rDlg" class="dlg" aria-labelledby="rH">
+  <form class="d-in" id="rForm" novalidate>
+    <h2 id="rH">もらった分を追加</h2>
+    <label class="field"><span>誰から</span><input id="rFrom" type="text" maxlength="20" autocomplete="off" list="froms" placeholder="山形のおばあちゃん"></label>
+    <datalist id="froms"></datalist>
+    <label class="field"><span>家族の誰が（なくてもかまいません）</span><input id="rTo" type="text" maxlength="20" autocomplete="off" list="tos" placeholder="長男"></label>
+    <datalist id="tos"></datalist>
+    <label class="field"><span>金額（円）</span><input id="rAmt" type="text" inputmode="numeric" autocomplete="off" placeholder="5000"></label>
+    <label class="field"><span>メモ</span><input id="rMemo" type="text" maxlength="40" autocomplete="off" placeholder="図書カードも一緒に"></label>
+    <p class="err" id="rErr" role="alert"></p>
+    <div class="acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="rCancel">キャンセル</button>
+      <button class="link danger" type="button" id="rDel" hidden>削除</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>

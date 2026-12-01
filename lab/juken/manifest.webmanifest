@@ -1,0 +1,38 @@
+{
+  "name": "受験の予定帳",
+  "short_name": "受験の予定帳",
+  "description": "受ける学校ごとに、出願の期間、試験日、合格発表、入学手続きの締め切りを入れると、日付の順に1本の予定にまとまります。締め切りが近い物や、試験が重なる日を知らせます。",
+  "lang": "ja",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1F2F4D",
+  "theme_color": "#1F2F4D",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

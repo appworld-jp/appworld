@@ -1,0 +1,18 @@
+{
+  "id": "kanjichou",
+  "name": "幹事帳",
+  "tagline": "忘年会・新年会の出欠と会費を、幹事の手元で",
+  "description": "忘年会・新年会などの幹事のための帳面です。候補日と参加する人を入れると○△×の出欠表ができ、いちばん集まりやすい日がわかります。日にちを決めると、その日に○の人の会費の集金済み・まだを一覧にし、集まった額を表示します。お店の候補を並べて決めることもできます。「出欠を聞く文」「当日の案内」「集金のお願い」を今の内容から作り、コピーして LINE やメールで送れます。サーバーは使わないので、出欠は幹事が入力します。参加者は名前だけ。データはこの端末にだけ保存され、ファイルに書き出して移せます。",
+  "platform": "web",
+  "category": "productivity",
+  "ai_tools": [
+    "Claude Code"
+  ],
+  "maker_name": "UBUGOE Lab（運営）",
+  "url": "https://lab.ubugoe.jp/kanjichou/",
+  "launch_date": "2026-12-01",
+  "beta": false,
+  "operator": true,
+  "color": "#2A2540",
+  "icon": true
+}

@@ -1,0 +1,38 @@
+{
+  "name": "医療費メモ",
+  "short_name": "医療費メモ",
+  "description": "病院や薬局で払った医療費を、家族の誰の分か・補てんされた額・通院の交通費と一緒に記録。年の合計と家族ごとの合計がわかり、国税庁の医療費集計フォームに写しやすい CSV でも書き出せます。",
+  "lang": "ja",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0F6E66",
+  "theme_color": "#0F6E66",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>医療費メモ</title>
+<meta name="description" content="病院や薬局で払った医療費を、家族の誰の分か・補てんされた額・通院の交通費と一緒に記録。年の合計と家族ごとの合計がわかり、国税庁の医療費集計フォームに写しやすい CSV でも書き出せます。">
+<meta name="theme-color" content="#0F6E66">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="医療費メモ">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="top">
+  <div class="top-in">
+    <a class="back" href="../">UBUGOE Lab</a>
+    <h1><span class="cross" aria-hidden="true"></span>医療費メモ</h1>
+    <p class="lead">家族の医療費を1年分ためておけば、確定申告の前にあわてずに済みます。</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="years" id="years" aria-label="年の切り替え" hidden></nav>
+
+  <section class="receipt" id="board" aria-live="polite" hidden>
+    <p class="r-year" id="rYear"></p>
+    <dl class="r-rows">
+      <div><dt>支払った医療費</dt><dd id="rPaid"></dd></div>
+      <div class="r-trans" id="rTransRow"><dt>うち通院の交通費</dt><dd id="rTrans"></dd></div>
+      <div><dt>保険などで補てんされた額</dt><dd id="rHoten"></dd></div>
+      <div class="r-net"><dt>補てんを引いた合計</dt><dd id="rNet"></dd></div>
+    </dl>
+    <div class="line10">
+      <div class="gauge"><i id="gaugeIn"></i><span class="g-mark" aria-hidden="true"></span></div>
+      <p class="g-text" id="gText"></p>
+      <p class="fine">10万円は目安の一つです。総所得金額等が200万円未満の人は、10万円ではなくその5%が基準になります。</p>
+    </div>
+    <div class="people" id="people"></div>
+    <div class="row-btns">
+      <button type="button" class="btn ghost small" id="csvBtn">CSV で書き出す</button>
+    </div>
+    <p class="fine" id="csvNote">国税庁の「医療費集計フォーム」に写しやすい列（医療を受けた人、病院・薬局などの名称、医療費の区分、支払った医療費の額、補てんされる金額）で書き出します。</p>
+  </section>
+
+  <section class="empty" id="empty" hidden>
+    <svg viewBox="0 0 140 100" width="140" height="100" aria-hidden="true">
+      <path d="M36 8h68v84l-8-6-9 6-9-6-9 6-9-6-9 6-8-6-7 6z" class="e-paper"/>
+      <path d="M50 30h40M50 44h40M50 58h24" class="e-line"/>
+      <rect x="92" y="54" width="30" height="30" rx="8" class="e-badge"/>
+      <path d="M107 61v16M99 69h16" class="e-cross"/>
+    </svg>
+    <p class="empty-h">領収書が手元にあるうちに、1件記録しましょう。</p>
+    <p>払った日の年ごとに、合計と家族ごとの合計がまとまります。</p>
+    <div class="row-btns center"><button type="button" class="btn ghost" id="sampleBtn">例を見る</button></div>
+  </section>
+
+  <div class="sample-bar" id="sampleBar" hidden>
+    <p>例の記録が入っています。</p>
+    <button type="button" class="btn ghost small" id="clearSample">例を消す</button>
+  </div>
+
+  <section class="list-sec" id="listSec" hidden>
+    <div class="list-head">
+      <h2 id="listH">記録</h2>
+      <label class="who-filter"><span class="vh">表示する人</span><select id="whoFilter"></select></label>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <aside class="picks" id="picks" hidden></aside>
+
+  <details class="memo">
+    <summary>医療費控除のこと</summary>
+    <ul>
+      <li>自分と、生計を一にする家族のために、その年の1月1日から12月31日までに支払った医療費が対象です。</li>
+      <li>年間の医療費から、保険金などで補てんされる額を引いた金額が、10万円（その年の総所得金額等が200万円未満の人は、その5%）を超えた分が控除の対象になります。控除額の上限は200万円です。</li>
+      <li>補てんされる額は、その給付の対象になった医療費から引きます。引ききれない分を、ほかの医療費から引くことはしません。</li>
+      <li>通院の交通費は、通院に使った電車やバスの運賃などが対象になります。</li>
+      <li>セルフメディケーション税制という別のしくみもあり、医療費控除とはどちらか一方を選びます。</li>
+    </ul>
+    <p class="fine">どの支払いが対象になるか、申告するかどうか、控除の額は、国税庁のホームページや税務署の案内で確かめてください。このアプリは控除の額を計算しません。</p>
+  </details>
+
+  <details class="move">
+    <summary>データの引っ越し</summary>
+    <p>記録はこの端末にだけあります。機種変更のときは、ファイルに書き出して、新しい端末で読み込みます。</p>
+    <div class="row-btns">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <footer class="foot">
+    <p>医療費の記録は、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<div class="dock"><button type="button" class="add" id="addBtn"><span aria-hidden="true">＋</span>医療費を記録</button></div>
+
+<dialog id="edit" class="dlg" aria-labelledby="eH">
+  <form id="form" class="dlg-in" novalidate>
+    <h2 id="eH">医療費を記録</h2>
+    <label class="field"><span>支払った日<em>必須</em></span><input id="fDate" type="date"></label>
+    <fieldset class="chips-f">
+      <legend>医療を受けた人<em>必須</em></legend>
+      <div class="chips" id="whoChips"></div>
+    </fieldset>
+    <label class="field"><span>病院・薬局などの名前<em>必須</em></span><input id="fPlace" type="text" maxlength="40" autocomplete="off" placeholder="さくら内科クリニック"></label>
+    <div class="quick" id="placeChips" hidden></div>
+    <fieldset class="chips-f">
+      <legend>医療費の区分</legend>
+      <div class="chips kinds" id="kindChips"></div>
+      <p class="hint">国税庁の医療費集計フォームと同じ区分です。</p>
+    </fieldset>
+    <fieldset class="chips-f">
+      <legend>内容</legend>
+      <div class="chips" id="tagChips"></div>
+    </fieldset>
+    <div class="two">
+      <label class="field"><span>支払った金額（円）<em>必須</em></span><input id="fAmt" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="3200"></label>
+      <label class="field"><span>うち補てんされる額（円）</span><input id="fHoten" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="0"></label>
+    </div>
+    <p class="hint">補てんは、保険の入院給付金や高額療養費などで戻ってくる額です。決まっていなければ見込みの額を入れます。</p>
+    <label class="field"><span>通院の交通費（円）</span><input id="fTrans" type="text" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="440"></label>
+    <label class="field"><span>メモ</span><input id="fNote" type="text" maxlength="60" autocomplete="off" placeholder="バス往復"></label>
+    <p class="err" id="fErr" role="alert"></p>
+    <div class="dlg-acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="eCancel">キャンセル</button>
+    </div>
+    <button type="button" class="link-danger" id="eDel" hidden>この記録を消す</button>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>

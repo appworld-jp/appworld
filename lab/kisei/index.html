@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>帰省じたく</title>
+<meta name="description" content="帰る日・戻る日・行き先を入れると、移動の予約、持ち物、お土産、留守中のことをチェック表にします。家族ごとの持ち物も分けて確かめられます。">
+<meta name="theme-color" content="#D45A22">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="帰省じたく">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="hd">
+  <a class="back" href="../">UBUGOE Lab</a>
+  <h1>帰省じたく</h1>
+  <p class="lead">日にちと行き先を入れると、出かける前にやることをチェック表にします。</p>
+</header>
+
+<main class="wrap">
+  <section class="ticket" id="ticket" aria-labelledby="tkH">
+    <h2 id="tkH" class="sr">帰省の予定</h2>
+    <div class="tk-show" id="tkShow" hidden>
+      <p class="tk-label">行き先</p>
+      <p class="tk-to" id="tkTo"></p>
+      <div class="tk-dates">
+        <div><small>帰る日</small><b id="tkGo"></b></div>
+        <span class="tk-arrow" aria-hidden="true">→</span>
+        <div><small>戻る日</small><b id="tkBack"></b></div>
+      </div>
+      <p class="tk-meta" id="tkMeta"></p>
+      <p class="tk-count" id="tkCount" aria-live="polite"></p>
+      <button type="button" class="tk-edit" id="tkEdit">予定を変える</button>
+    </div>
+    <form class="tk-form" id="tkForm" novalidate>
+      <p class="tk-intro" id="tkIntro">まず、帰省の予定を入れてください。</p>
+      <label class="field"><span>行き先</span><input id="fTo" type="text" maxlength="24" autocomplete="off" placeholder="青森の実家"></label>
+      <div class="two">
+        <label class="field"><span>帰る日</span><input id="fGo" type="date"></label>
+        <label class="field"><span>戻る日</span><input id="fBack" type="date"></label>
+      </div>
+      <fieldset class="seg-f">
+        <legend>移動</legend>
+        <div class="chips" id="modeChips"></div>
+      </fieldset>
+      <p class="err" id="tkErr" role="alert"></p>
+      <div class="row">
+        <button type="submit" class="btn" id="tkSave">チェック表を作る</button>
+        <button type="button" class="btn ghost" id="tkCancel" hidden>やめる</button>
+        <button type="button" class="btn ghost" id="sampleBtn">例を見る</button>
+      </div>
+    </form>
+  </section>
+
+  <p class="sample-bar" id="sampleBar" hidden>例を表示しています。<button type="button" class="link" id="clearSample">例を消して始める</button></p>
+
+  <div class="progress" id="progress" hidden>
+    <div class="pg-top"><b id="pgText"></b><span id="pgSub"></span></div>
+    <div class="pg-bar" aria-hidden="true"><i id="pgFill"></i></div>
+  </div>
+
+  <div id="board" hidden>
+    <section class="sec" data-sec="yoyaku" aria-labelledby="h-yoyaku"></section>
+    <section class="sec" data-sec="mochi" aria-labelledby="h-mochi"></section>
+    <section class="sec fam" id="famSec" aria-labelledby="famH">
+      <div class="sec-hd"><h2 id="famH"><span class="sec-no" aria-hidden="true">3</span>家族ごとの持ち物</h2></div>
+      <div id="members"></div>
+      <form class="mem-add" id="memForm" novalidate>
+        <p class="mem-add-h">一緒に行く人を足す</p>
+        <label class="field"><span>名前</span><input id="mName" type="text" maxlength="12" autocomplete="off" placeholder="はると"></label>
+        <fieldset class="seg-f">
+          <legend>どんな人？</legend>
+          <div class="chips" id="typeChips"></div>
+        </fieldset>
+        <p class="err" id="mErr" role="alert"></p>
+        <button type="submit" class="btn small">足す</button>
+      </form>
+    </section>
+    <section class="sec gifts" id="giftSec" aria-labelledby="giftH">
+      <div class="sec-hd"><h2 id="giftH"><span class="sec-no" aria-hidden="true">4</span>お土産</h2><span class="sec-c" id="giftC"></span></div>
+      <p class="sec-due" id="giftDue"></p>
+      <ul class="gift-list" id="giftList"></ul>
+      <p class="none" id="giftNone">渡す相手ごとに、何を持っていくかを入れておけます。</p>
+      <p class="gift-sum" id="giftSum" hidden></p>
+      <form class="gift-add" id="giftForm" novalidate>
+        <label class="field"><span>渡す相手</span><input id="gTo" type="text" maxlength="16" autocomplete="off" list="giftTos" placeholder="父と母"></label>
+        <datalist id="giftTos"></datalist>
+        <label class="field"><span>品</span><input id="gWhat" type="text" maxlength="24" autocomplete="off" placeholder="駅で買うバウムクーヘン"></label>
+        <label class="field gp"><span>値段（円・なくても可）</span><input id="gPrice" type="text" inputmode="numeric" autocomplete="off" placeholder="2000"></label>
+        <p class="err" id="gErr" role="alert"></p>
+        <button type="submit" class="btn small">お土産を追加</button>
+      </form>
+      <aside class="picks" id="picks" hidden aria-labelledby="pkH">
+        <h3 id="pkH">あると便利なもの</h3>
+        <ul id="pickList"></ul>
+        <p class="pk-note">リンクから買うと、運営に紹介料が入ることがあります。</p>
+      </aside>
+    </section>
+    <section class="sec" data-sec="rusu" aria-labelledby="h-rusu"></section>
+    <section class="sec" data-sec="modoru" aria-labelledby="h-modoru"></section>
+
+    <div class="reset">
+      <button type="button" class="btn ghost small" id="uncheckAll">チェックをすべて外す</button>
+      <p class="note">次の帰省でも同じ表を使えます。予定を変えてから外してください。</p>
+    </div>
+  </div>
+
+  <details class="box">
+    <summary>データの引っ越し</summary>
+    <p>チェック表はこの端末のブラウザにだけあります。機種変更のときは、ファイルに書き出して新しい端末で読み込んでください。</p>
+    <div class="row">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <footer class="foot">
+    <p>帰省の予定とチェック表は、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>

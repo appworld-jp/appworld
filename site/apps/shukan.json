@@ -1,0 +1,18 @@
+{
+  "id": "shukan",
+  "name": "新年の習慣チェック",
+  "tagline": "やった日にはんこを押すだけの、3つまでの習慣帳",
+  "description": "続けたい習慣を3つまで選び（早起き、歩く、読書、日記など。自分の言葉でも入れられます）、やった日にはんこを押して記録します。続いた日数、今月やった日数、これまでの合計、いちばん長く続いた日数がわかります。連続が切れても合計は減らず、「また今日から始められます」と表示します。5週間ずつのカレンダーで、つけ忘れた日もあとから直せます。データはこの端末にだけ保存され、ファイルに書き出して移せます。",
+  "platform": "web",
+  "category": "lifestyle",
+  "ai_tools": [
+    "Claude Code"
+  ],
+  "maker_name": "UBUGOE Lab（運営）",
+  "url": "https://lab.ubugoe.jp/shukan/",
+  "launch_date": "2026-12-01",
+  "beta": false,
+  "operator": true,
+  "color": "#C23A22",
+  "icon": true
+}

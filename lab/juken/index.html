@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>受験の予定帳</title>
+<meta name="description" content="受ける学校ごとに、出願の期間、試験日、合格発表、入学手続きの締め切りを入れると、日付の順に1本の予定にまとまります。締め切りが近い物や、試験が重なる日を知らせます。">
+<meta name="theme-color" content="#1F2F4D">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="受験の予定帳">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="hd">
+  <div class="hd-in">
+    <a class="back" href="../">UBUGOE Lab</a>
+    <h1>受験の<span>予定帳</span></h1>
+    <p class="lead">学校ごとの日程を入れると、締め切りと重なる日がひと目でわかります。</p>
+    <div class="next" id="next" hidden>
+      <small id="nextK"></small>
+      <p class="next-d"><b id="nextN"></b><span id="nextU"></span></p>
+      <p class="next-s" id="nextS"></p>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="empty" id="empty" hidden>
+    <svg viewBox="0 0 160 120" width="160" height="120" aria-hidden="true">
+      <rect x="28" y="22" width="104" height="86" rx="8" class="e-pad"/>
+      <rect x="28" y="22" width="104" height="22" rx="8" class="e-top"/>
+      <path d="M50 14v16M110 14v16" class="e-ring"/>
+      <path d="M44 60h20M44 76h20M44 92h20M72 60h20M72 76h20M100 60h16" class="e-line"/>
+      <g class="e-sakura" transform="translate(108 84)">
+        <circle r="7" cy="-9"/><circle r="7" cx="8.6" cy="-2.8"/><circle r="7" cx="5.3" cy="7.3"/><circle r="7" cx="-5.3" cy="7.3"/><circle r="7" cx="-8.6" cy="-2.8"/>
+        <circle r="3.4" class="e-heart"/>
+      </g>
+    </svg>
+    <p class="empty-h">まず、受ける学校を1校入れてください。</p>
+    <p>出願の締め切り、試験日、合格発表、入学手続きの締め切りが、日付の順に並びます。</p>
+    <div class="row-btns center">
+      <button type="button" class="btn" id="firstAdd">学校を追加</button>
+      <button type="button" class="btn ghost" id="sampleBtn">例を見る</button>
+    </div>
+  </section>
+
+  <div class="sample-bar" id="sampleBar" hidden>
+    <p>例の学校が入っています。</p>
+    <button type="button" class="btn ghost small" id="clearSample">例を消す</button>
+  </div>
+
+  <section class="alerts" id="alerts" aria-live="polite" hidden>
+    <h2 class="sr">お知らせ</h2>
+    <ul id="alertList"></ul>
+  </section>
+
+  <div class="bar" id="bar" hidden>
+    <div class="tabs" role="tablist" aria-label="表示の切り替え">
+      <button type="button" role="tab" id="tList" aria-controls="listView" aria-selected="true">予定</button>
+      <button type="button" role="tab" id="tCal" aria-controls="calView" aria-selected="false">カレンダー</button>
+      <button type="button" role="tab" id="tSchool" aria-controls="schoolView" aria-selected="false">学校<span id="cSchool"></span></button>
+    </div>
+    <button type="button" class="btn add" id="addBtn"><span aria-hidden="true">＋</span>学校</button>
+  </div>
+
+  <section id="listView" role="tabpanel" aria-labelledby="tList" hidden>
+    <div class="list-tools">
+      <label class="tgl"><input type="checkbox" id="showPast"><span>過ぎた予定も見る</span></label>
+    </div>
+    <div id="timeline"></div>
+    <p class="none" id="listNone" hidden>これからの予定はありません。</p>
+  </section>
+
+  <section id="calView" role="tabpanel" aria-labelledby="tCal" hidden>
+    <div class="cal-head">
+      <button type="button" class="icon-btn" id="calPrev" aria-label="前の月">‹</button>
+      <h2 id="calTitle" aria-live="polite"></h2>
+      <button type="button" class="icon-btn" id="calNext" aria-label="次の月">›</button>
+    </div>
+    <div class="cal" id="cal" role="grid" aria-labelledby="calTitle"></div>
+    <div class="legend" id="legend"></div>
+    <div class="day-box" id="dayBox" aria-live="polite"></div>
+  </section>
+
+  <section id="schoolView" role="tabpanel" aria-labelledby="tSchool" hidden>
+    <ol class="schools" id="schools"></ol>
+  </section>
+
+  <aside class="picks" id="picks" hidden aria-labelledby="pkH">
+    <h2 id="pkH">あると便利なもの</h2>
+    <ul id="pickList"></ul>
+    <p class="pk-note">リンクから買うと、運営に紹介料が入ることがあります。</p>
+  </aside>
+
+  <details class="box">
+    <summary>日程を入れるときの注意</summary>
+    <ul>
+      <li>このアプリは学校の日程を持っていません。日付は、必ず学校の募集要項や公式サイトで確かめて入れてください。</li>
+      <li>出願は「必着」か「消印有効」か、ネット出願の締め切りの時刻（「15時まで」など）も、メモに書いておくと安心です。</li>
+      <li>入学手続きは、入学金の支払いと書類の提出で締め切りが違うことがあります。そのときは日程を分けて入れてください。</li>
+      <li>「重なっている日」は、同じ日に2校以上の予定がある日です。試験どうしが重なると、どちらかしか受けられません。</li>
+    </ul>
+  </details>
+
+  <details class="box">
+    <summary>データの引っ越し・カレンダーに入れる</summary>
+    <p>予定はこの端末にだけあります。機種変更のときは、ファイルに書き出して、新しい端末で読み込みます。</p>
+    <div class="row-btns">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p>スマホのカレンダーアプリに入れたいときは、予定を .ics ファイルにして開きます（終日の予定として入ります）。</p>
+    <div class="row-btns">
+      <button type="button" class="btn ghost small" id="icsBtn">.ics ファイルを作る</button>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <footer class="foot">
+    <p>受験の予定は、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<dialog id="edit" class="dlg" aria-labelledby="eH">
+  <form id="form" class="dlg-in" novalidate>
+    <h2 id="eH">学校を追加</h2>
+    <label class="field"><span>学校の名前<em>必須</em></span><input id="fName" type="text" maxlength="24" autocomplete="off" placeholder="県立みなみ高校 普通科"></label>
+    <fieldset class="chips-f">
+      <legend>志望</legend>
+      <div class="chips" id="rankChips"></div>
+    </fieldset>
+    <fieldset class="chips-f">
+      <legend>色</legend>
+      <div class="swatches" id="swatches"></div>
+    </fieldset>
+    <fieldset class="evs-f">
+      <legend>日程</legend>
+      <p class="hint">わかる日付だけ入れてください。空けたままの日程は保存されません。</p>
+      <ol class="evs" id="evs"></ol>
+      <div class="fc-slot" id="typeFcSlot"></div>
+      <button type="button" class="btn ghost small" id="addEv"><span aria-hidden="true">＋</span>日程を足す</button>
+    </fieldset>
+    <label class="field"><span>メモ</span><input id="fMemo" type="text" maxlength="60" autocomplete="off" placeholder="受験番号は手続きの書類に書いてある"></label>
+    <p class="err" id="fErr" role="alert"></p>
+    <div class="dlg-acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="eCancel">キャンセル</button>
+    </div>
+    <button type="button" class="link-danger" id="eDel" hidden>この学校を消す</button>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>

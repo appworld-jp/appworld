@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ポイント期限帳</title>
+<meta name="description" content="ポイントやクーポン、ギフト券の残りと期限を書いておくと、期限の近い順に並びます。切れそうな物が上に出るので、使い忘れを防げます。">
+<meta name="theme-color" content="#262A5C">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ポイント期限帳">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="top">
+  <div class="top-in">
+    <a class="back" href="../">UBUGOE Lab</a>
+    <h1>ポイント<span>期限帳</span></h1>
+    <p class="lead">期限のあるポイントやクーポンを、切れる前に使い切れます。</p>
+    <button type="button" class="add" id="addBtn"><span aria-hidden="true">＋</span>ポイントを追加</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="next" id="next" aria-live="polite" hidden>
+    <p class="next-k">いちばん近い期限</p>
+    <div class="next-row">
+      <p class="next-d"><b id="nextDays"></b><span id="nextUnit"></span></p>
+      <div class="next-t">
+        <p class="next-name" id="nextName"></p>
+        <p class="next-sub" id="nextSub"></p>
+      </div>
+    </div>
+    <button type="button" class="btn used" id="nextUse">使った</button>
+  </section>
+
+  <section class="sum" id="sum" hidden>
+    <div class="sum-c hot"><small>7日以内</small><b id="sum7"></b></div>
+    <div class="sum-c warm"><small>30日以内</small><b id="sum30"></b></div>
+    <div class="sum-c"><small>使える物</small><b id="sumAll"></b></div>
+  </section>
+
+  <nav class="kinds" id="kindTabs" aria-label="種類で絞り込む" hidden></nav>
+
+  <section class="list" id="listSec" aria-live="polite" hidden>
+    <div id="groups"></div>
+  </section>
+
+  <aside class="picks" id="picks" hidden></aside>
+
+  <section class="empty" id="empty" hidden>
+    <svg viewBox="0 0 180 110" width="180" height="110" aria-hidden="true">
+      <g class="e-t2"><rect x="58" y="14" width="104" height="52" rx="8"/><path d="M90 14v52" class="e-perf"/></g>
+      <g class="e-t1"><rect x="18" y="40" width="112" height="56" rx="8"/><path d="M52 40v56" class="e-perf"/><circle cx="35" cy="68" r="9" class="e-dot"/><path d="M64 58h50M64 72h34" class="e-line"/></g>
+    </svg>
+    <p class="empty-h">まず、期限のあるポイントを1つ追加してください。</p>
+    <p>期限の近い順に並び、切れそうな物がいちばん上に出ます。</p>
+    <div class="row-btns center"><button type="button" class="btn ghost" id="sampleBtn">例を見る</button></div>
+  </section>
+
+  <div class="sample-bar" id="sampleBar" hidden>
+    <p>例の記録が入っています。</p>
+    <button type="button" class="btn ghost small" id="clearSample">例を消す</button>
+  </div>
+
+  <details class="used-box" id="usedBox" hidden>
+    <summary id="usedSum">使った物</summary>
+    <ul class="used-list" id="usedList"></ul>
+    <button type="button" class="link-danger" id="usedClear">使った物の記録をすべて消す</button>
+  </details>
+
+  <details class="memo">
+    <summary>使い忘れを防ぐには</summary>
+    <ul>
+      <li>このアプリは通知をしません。開いたときに、期限の近い順に並べ直します。</li>
+      <li>カレンダーに入れておくと、カレンダーのアプリから知らせてもらえます（前の日の朝に知らせる設定を入れます。アプリによっては使われません）。</li>
+      <li>ポイントの期限は「最後に使った日から1年」のように、使うと延びるものもあります。くわしくは、それぞれのお店やサービスの案内で確かめてください。</li>
+    </ul>
+    <div class="row-btns"><button type="button" class="btn ghost small" id="icsAll">期限をカレンダーに入れる</button></div>
+    <p class="msg" id="icsMsg" role="status"></p>
+  </details>
+
+  <details class="move">
+    <summary>データの引っ越し</summary>
+    <p>記録はこの端末にだけあります。機種変更のときは、ファイルに書き出して、新しい端末で読み込みます。</p>
+    <div class="row-btns">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <footer class="foot">
+    <p>ポイントの記録は、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<dialog id="edit" class="dlg" aria-labelledby="eH">
+  <form id="form" class="dlg-in" novalidate>
+    <h2 id="eH">ポイントを追加</h2>
+    <p class="safe">カードの番号、パスワード、ギフト券のコードは入れないでください。</p>
+    <fieldset class="chips-f">
+      <legend>種類</legend>
+      <div class="chips" id="kindChips"></div>
+    </fieldset>
+    <label class="field"><span>どこの<em>必須</em></span><input id="fName" type="text" maxlength="30" autocomplete="off" placeholder="駅前ドラッグの期間限定ポイント"></label>
+    <div class="quick" id="nameChips" hidden></div>
+    <div class="two">
+      <label class="field"><span>残り</span><input id="fAmt" type="text" inputmode="decimal" maxlength="12" autocomplete="off" placeholder="300"></label>
+      <label class="field unit"><span>単位</span><select id="fUnit"></select></label>
+    </div>
+    <div class="field">
+      <label for="fDate"><span>期限<em>必須</em></span></label>
+      <input id="fDate" type="date">
+      <div class="quick" id="dateChips"></div>
+      <label class="nolimit"><input type="checkbox" id="fNone"><span>期限なし</span></label>
+    </div>
+    <label class="field"><span>メモ（使える店・条件など）</span><input id="fNote" type="text" maxlength="40" autocomplete="off" placeholder="3,000円以上の買い物で使える"></label>
+    <p class="hint" id="partHint" hidden>一部だけ使ったときは、残りを書き直して保存します。</p>
+    <p class="err" id="fErr" role="alert"></p>
+    <div class="dlg-acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="eCancel">キャンセル</button>
+    </div>
+    <div class="dlg-more" id="eMore" hidden>
+      <button type="button" class="btn ghost small" id="eIcs">カレンダーに入れる</button>
+      <button type="button" class="link-danger" id="eDel">この記録を消す</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>

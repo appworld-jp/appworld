@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>プレゼント帳</title>
+<meta name="description" content="クリスマスや誕生日、お歳暮などで、渡す相手ごとに予算と候補、決めた物を記録し、買った・包んだ・渡したまで見届けます。前に何をあげたかも残ります。">
+<meta name="theme-color" content="#7A2E5C">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="プレゼント帳">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="hd">
+  <a class="back" href="../">UBUGOE Lab</a>
+  <h1>プレゼント帳</h1>
+  <p class="lead">誰に何を贈るか、予算と一緒に決めて、渡すまで見届けます。</p>
+  <svg class="bow" viewBox="0 0 120 70" aria-hidden="true"><path d="M60 34C44 10 18 6 14 20s20 22 46 14zM60 34c16-24 42-28 46-14s-20 22-46 14z"/><path class="tail" d="M56 38 40 68M64 38l16 30"/><circle cx="60" cy="35" r="8"/></svg>
+</header>
+
+<main class="wrap">
+  <section class="start" id="start" hidden aria-labelledby="sH">
+    <h2 id="sH">何のプレゼントですか？</h2>
+    <p>場面を選ぶと、渡す相手を入れられます。</p>
+    <div class="chips" id="startChips"></div>
+    <p class="err" id="startErr" role="alert"></p>
+    <p class="or">または <button type="button" class="link" id="sampleBtn">例を見る</button></p>
+  </section>
+
+  <p class="bar" id="sampleBar" hidden>例を表示しています。<button type="button" class="link" id="clearSample">例を消す</button></p>
+
+  <section class="ev" id="evBox" hidden aria-labelledby="evName">
+    <div class="ev-top">
+      <h2 id="evName" class="ev-name"></h2>
+      <button type="button" class="btn ghost small" id="evBtn">場面を切りかえる</button>
+    </div>
+    <div class="ribbon" id="ribbon" aria-hidden="true"></div>
+    <p class="ev-prog" id="evProg" aria-live="polite"></p>
+    <dl class="money" id="money">
+      <div><dt>予算の合計</dt><dd id="mBud">—</dd></div>
+      <div><dt>決めた物の合計</dt><dd id="mUse">0円</dd></div>
+      <div class="m-left"><dt id="mLeftH">残り</dt><dd id="mLeft">—</dd></div>
+    </dl>
+  </section>
+
+  <section class="gifts" id="giftBox" hidden aria-label="渡す相手">
+    <ul class="tags" id="tags"></ul>
+    <p class="none" id="giftNone">まだ誰も入っていません。「渡す相手を足す」から、名前と予算を入れてください。</p>
+    <button type="button" class="btn wide" id="addBtn">＋ 渡す相手を足す</button>
+  </section>
+
+  <details class="card move">
+    <summary>データの引っ越し</summary>
+    <p>記録はこの端末のブラウザにだけあります。機種変更のときは、ファイルに書き出して新しい端末で読み込んでください。</p>
+    <div class="row">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <footer class="foot">
+    <p>贈る相手とプレゼントの記録は、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<datalist id="people"></datalist>
+
+<dialog id="evDlg" class="dlg" aria-labelledby="evH">
+  <div class="d-in">
+    <h2 id="evH">場面を切りかえる</h2>
+    <ul class="ev-list" id="evList"></ul>
+    <form class="ev-new" id="evForm" novalidate>
+      <h3>新しい場面</h3>
+      <div class="chips" id="kindChips"></div>
+      <label class="field"><span>年</span><select id="evYear"></select></label>
+      <p class="err" id="evErr" role="alert"></p>
+      <div class="acts">
+        <button type="submit" class="btn">作る</button>
+        <button type="button" class="btn ghost" id="evClose">閉じる</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<dialog id="gDlg" class="dlg" aria-labelledby="gH">
+  <form class="d-in" id="gForm" novalidate>
+    <h2 id="gH">渡す相手を足す</h2>
+    <div class="two">
+      <label class="field"><span>相手の名前</span><input id="fName" type="text" maxlength="20" autocomplete="off" list="people" placeholder="母"></label>
+      <label class="field"><span>予算（円）</span><input id="fBud" type="text" inputmode="numeric" autocomplete="off" placeholder="5000"></label>
+    </div>
+    <div class="hist" id="hist" hidden>
+      <h3>これまでに贈った物</h3>
+      <ul id="histList"></ul>
+    </div>
+    <fieldset class="fs">
+      <legend>候補</legend>
+      <ul class="ideas" id="ideas"></ul>
+      <div class="idea-add">
+        <input id="ideaIn" type="text" maxlength="30" autocomplete="off" placeholder="ハンドクリーム" aria-label="候補を入れる">
+        <button type="button" class="btn small" id="ideaBtn">追加</button>
+      </div>
+      <p class="err" id="ideaErr" role="alert"></p>
+      <p class="hint">候補をタップすると「決めた物」に入ります。</p>
+      <aside class="picks" id="picks" hidden aria-labelledby="pkH">
+        <h3 id="pkH">あると便利なもの</h3>
+        <ul id="pickList"></ul>
+        <p class="pk-note">リンクから買うと、運営に紹介料が入ることがあります。</p>
+      </aside>
+    </fieldset>
+    <div class="two">
+      <label class="field"><span>決めた物</span><input id="fGift" type="text" maxlength="30" autocomplete="off" placeholder="ひざ掛け"></label>
+      <label class="field"><span>値段（円）</span><input id="fPrice" type="text" inputmode="numeric" autocomplete="off" placeholder="3980"></label>
+    </div>
+    <fieldset class="fs">
+      <legend>進み具合</legend>
+      <div class="steps big" id="fSteps" role="group" aria-label="進み具合"></div>
+    </fieldset>
+    <label class="field"><span>メモ</span><input id="fMemo" type="text" maxlength="40" autocomplete="off" placeholder="青が好き。25日の夜に渡す"></label>
+    <p class="err" id="gErr" role="alert"></p>
+    <div class="acts">
+      <button type="submit" class="btn">保存</button>
+      <button type="button" class="btn ghost" id="gCancel">キャンセル</button>
+      <button type="button" class="link danger" id="gDel" hidden>この相手を消す</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>

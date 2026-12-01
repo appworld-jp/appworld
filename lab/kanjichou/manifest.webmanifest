@@ -1,0 +1,38 @@
+{
+  "name": "幹事帳",
+  "short_name": "幹事帳",
+  "description": "忘年会・新年会などの幹事のための帳面。候補日ごとの出欠（○△×）、会費の集金、店の候補と決定をまとめ、出欠を聞く文や当日の連絡文をコピーして送れます。",
+  "lang": "ja",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2A2540",
+  "theme_color": "#2A2540",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

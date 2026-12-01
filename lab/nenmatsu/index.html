@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>年末年始の買い出し帳</title>
+<meta name="description" content="12月26日から1月3日までの献立を日ごとに入れると、材料を買い出しの日に振り分けます。日持ちする物は早めに、生ものは直前に。お店の休みも考えます。">
+<meta name="theme-color" content="#233D63">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="年末年始の買い出し帳">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="hd">
+  <div class="hd-in">
+    <a class="back" href="../">UBUGOE Lab</a>
+    <h1><span>年末年始の</span><span class="big">買い出し帳</span></h1>
+    <p class="lead">献立を日ごとに入れると、何をいつ買えばいいかがわかります。</p>
+  </div>
+  <div class="noren" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+</header>
+
+<main class="wrap">
+  <section class="first" id="first" hidden aria-labelledby="fH">
+    <h2 id="fH">まず、献立を1つ入れてみましょう。</h2>
+    <p>大みそかの年越しそば、元日のお雑煮など。材料が入ると、買い出しの日ごとのリストができます。</p>
+    <div class="row">
+      <button type="button" class="btn" id="firstAdd">献立を入れる</button>
+      <button type="button" class="btn ghost" id="sampleBtn">例を見る</button>
+    </div>
+  </section>
+
+  <p class="bar" id="sampleBar" hidden>例を表示しています。<button type="button" class="link" id="clearSample">例を消す</button></p>
+  <p class="bar" id="oldBar" hidden><span id="oldTxt"></span><button type="button" class="link" id="shiftYear">今度の年末年始に移す</button></p>
+
+  <nav class="sw" id="sw" aria-label="表示" hidden>
+    <button type="button" data-v="menu" aria-pressed="true"><span class="n" aria-hidden="true">一</span>献立<small id="cMenu"></small></button>
+    <button type="button" data-v="shop" aria-pressed="false"><span class="n" aria-hidden="true">二</span>買い物リスト<small id="cShop"></small></button>
+  </nav>
+
+  <section id="menuView" class="view" hidden aria-label="献立">
+    <p class="note">「＋」で献立を入れます。材料はあとから足せます。</p>
+    <ol class="days" id="days"></ol>
+  </section>
+
+  <section id="shopView" class="view" hidden aria-label="買い物リスト">
+    <div class="card trips">
+      <h2 class="ch">買い出しに行ける日</h2>
+      <p class="note">行ける日をタップしてください。生ものは使う日の直前、日持ちする物はいちばん早い日に振り分けます。</p>
+      <div class="cal" id="cal" role="group" aria-label="買い出しに行ける日"></div>
+      <p class="legend"><span class="lg-trip">買い出し</span><span class="lg-off">休</span>お店の休み<span class="lg-dish"></span>献立のある日</p>
+      <details class="stores" id="storeBox">
+        <summary>お店の休みを入れる<small id="storeCount"></small></summary>
+        <p class="note">年末年始は休みや短い営業のお店があります。お店のお知らせで確かめて、休みの日を選んでください。材料に店の名前を入れると、その店の休みの日は避けます。</p>
+        <ul class="store-list" id="storeList"></ul>
+        <form class="store-add" id="storeForm" novalidate>
+          <label class="field"><span>お店の名前</span><input id="storeIn" type="text" maxlength="20" autocomplete="off" placeholder="駅前のスーパー" list="storeNames" aria-describedby="storeErr"></label>
+          <button type="submit" class="btn small">追加</button>
+          <p class="err" id="storeErr" role="alert"></p>
+        </form>
+        <p class="msg" id="storeMsg" role="status"></p>
+      </details>
+    </div>
+
+    <p class="sum" id="shopSum" aria-live="polite"></p>
+    <div id="shopList"></div>
+    <div class="row" id="copyRow">
+      <button type="button" class="btn ghost small" id="copyBtn">リストをコピー</button>
+      <button type="button" class="link" id="uncheckAll">チェックをすべて外す</button>
+    </div>
+    <p class="msg" id="copyMsg" role="status"></p>
+    <textarea class="copy-area" id="copyArea" readonly hidden aria-label="コピー用の買い物リスト"></textarea>
+
+    <aside class="picks" id="picks" hidden aria-labelledby="pkH">
+      <h2 id="pkH">あると便利なもの</h2>
+      <ul id="pickList"></ul>
+      <p class="pk-note">リンクから買うと、運営に紹介料が入ることがあります。</p>
+    </aside>
+    <p class="fine">日持ちは目安です。消費期限・賞味期限の表示を見て、材料ごとに変えてください。</p>
+  </section>
+
+  <details class="card move">
+    <summary>データの引っ越し</summary>
+    <p>記録はこの端末のブラウザにだけあります。機種変更のときは、ファイルに書き出して新しい端末で読み込んでください。</p>
+    <div class="row">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <footer class="foot">
+    <p>献立と買い物リストは、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<datalist id="storeNames"></datalist>
+<datalist id="itemNames"></datalist>
+
+<dialog id="dish" class="dlg" aria-labelledby="dH">
+  <form class="d-in" id="dishForm" novalidate>
+    <h2 id="dH">献立を入れる</h2>
+    <fieldset class="fs">
+      <legend>使う日</legend>
+      <div class="daypick" id="dayPick"></div>
+    </fieldset>
+    <fieldset class="fs">
+      <legend>献立</legend>
+      <div class="chips" id="dishChips"></div>
+      <p class="hint" id="dishHint"></p>
+    </fieldset>
+    <fieldset class="fs">
+      <legend>材料<small id="rowCount"></small></legend>
+      <ul class="rows" id="rows"></ul>
+      <button type="button" class="btn ghost small" id="addRow">＋ 材料を足す</button>
+      <div id="keepFc"></div>
+    </fieldset>
+    <p class="err" id="dishErr" role="alert"></p>
+    <div class="acts">
+      <button type="submit" class="btn">保存</button>
+      <button type="button" class="btn ghost" id="dishCancel">キャンセル</button>
+      <button type="button" class="link danger" id="dishDel" hidden>この献立を消す</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="data.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>

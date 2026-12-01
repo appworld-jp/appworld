@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>新年の習慣チェック</title>
+<meta name="description" content="続けたい習慣を3つまで決めて、やった日にはんこを押すだけ。続いた日数と今月の記録が見えます。休んだ日があっても、また今日から始められます。">
+<meta name="theme-color" content="#F6F0E4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A1714" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="新年の習慣チェック">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="top">
+  <a class="back" href="../">UBUGOE Lab</a>
+  <h1><span class="h-a">新年の</span><span class="h-b">習慣チェック</span></h1>
+  <p class="lead">やった日にはんこを押すだけで、続いた日数と今月の記録が見えます。</p>
+  <p class="today" id="todayLabel"></p>
+</header>
+
+<main class="wrap">
+  <section class="habits" id="habits" aria-label="習慣" hidden>
+    <nav class="month" aria-label="表示する期間の切り替え">
+      <button type="button" class="m-btn" id="mPrev" aria-label="前の5週間">‹</button>
+      <h2 id="mLabel"></h2>
+      <button type="button" class="m-btn" id="mNext" aria-label="次の5週間">›</button>
+    </nav>
+    <ol class="cards" id="cards"></ol>
+    <p class="fine center">つけ忘れた日は、カレンダーの日付を押すと直せます。</p>
+  </section>
+
+  <aside class="picks" id="picks" hidden></aside>
+
+  <section class="pick" id="pickSec">
+    <div class="pick-head">
+      <h2 id="pickH">続けたい習慣を選んでください</h2>
+      <p class="pick-n" id="pickN"></p>
+    </div>
+    <div class="chips" id="presetChips"></div>
+    <p class="err" id="pickErr" role="alert"></p>
+    <div class="row-btns center" id="sampleRow"><button type="button" class="btn ghost small" id="sampleBtn">例を見る</button></div>
+  </section>
+  <p class="full" id="full" hidden>習慣は3つまでです。入れ替えるときは、習慣の「…」から外してください。</p>
+
+  <div class="sample-bar" id="sampleBar" hidden>
+    <p>例の記録が入っています。</p>
+    <button type="button" class="btn ghost small" id="clearSample">例を消す</button>
+  </div>
+
+  <details class="memo">
+    <summary>休んだ日があっても</summary>
+    <ul>
+      <li>連続が切れても、これまでにやった日はそのまま残ります。「合計」は減りません。</li>
+      <li>毎日できなくても大丈夫です。今月の記録を見て、できた日を数えてみてください。</li>
+      <li>3つより多くは選べません。少なく決めたほうが続けやすいからです。</li>
+    </ul>
+  </details>
+
+  <details class="move">
+    <summary>データの引っ越し</summary>
+    <p>記録はこの端末にだけあります。機種変更のときは、ファイルに書き出して、新しい端末で読み込みます。</p>
+    <div class="row-btns">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <footer class="foot">
+    <p>習慣の記録は、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<dialog id="edit" class="dlg" aria-labelledby="eH">
+  <form id="form" class="dlg-in" novalidate>
+    <h2 id="eH">習慣の名前</h2>
+    <label class="field"><span>名前</span><input id="fName" type="text" maxlength="20" autocomplete="off" placeholder="朝に10分歩く"></label>
+    <p class="err" id="fErr" role="alert"></p>
+    <div class="dlg-acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="eCancel">キャンセル</button>
+    </div>
+    <button type="button" class="link-danger" id="eDel">この習慣を外す</button>
+    <p class="fine">外すと、この習慣の記録も消えます。</p>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>

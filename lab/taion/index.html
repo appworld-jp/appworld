@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>家族の体温メモ</title>
+<meta name="description" content="家族ごとに、体温と時刻、症状、飲んだ薬を記録。小さなグラフで流れがわかり、病院では直近の記録を1画面にまとめて見せられます。医療の判断はしません。">
+<meta name="theme-color" content="#F3EBDD">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="家族の体温メモ">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="hd" id="hd">
+  <div class="hd-in">
+    <a class="back" href="../">UBUGOE Lab</a>
+    <h1>家族の<span>体温メモ</span></h1>
+    <p class="lead">熱が出たときの体温と症状、薬を書いておけば、病院でそのまま見せられます。</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ホーム -->
+  <section id="home">
+    <section class="empty" id="empty" hidden>
+      <svg viewBox="0 0 160 110" width="160" height="110" aria-hidden="true">
+        <rect x="18" y="18" width="124" height="74" rx="14" class="e-card"/>
+        <path d="M30 70 52 62 74 46 96 40 118 54 130 60" class="e-line"/>
+        <circle cx="52" cy="62" r="4" class="e-pt"/><circle cx="74" cy="46" r="4" class="e-pt"/><circle cx="96" cy="40" r="4" class="e-pt"/><circle cx="118" cy="54" r="4" class="e-pt"/>
+        <rect x="128" y="10" width="14" height="52" rx="7" class="e-th"/>
+        <circle cx="135" cy="66" r="11" class="e-bulb"/>
+      </svg>
+      <p class="empty-h">はじめに、記録する家族の名前を入れてください。</p>
+      <form class="first" id="firstForm" novalidate>
+        <label for="firstName" class="sr">名前</label>
+        <input id="firstName" type="text" maxlength="12" autocomplete="off" placeholder="はると">
+        <button type="submit" class="btn">はじめる</button>
+      </form>
+      <p class="err" id="firstErr" role="alert"></p>
+      <p>あとから何人でも足せます。<button type="button" class="linkish" id="sampleBtn">例を見る</button></p>
+    </section>
+
+    <div class="sample-bar" id="sampleBar" hidden>
+      <p>例の記録が入っています。</p>
+      <button type="button" class="btn ghost small" id="clearSample">例を消す</button>
+    </div>
+
+    <div class="rec-bar" id="recBar" hidden>
+      <button type="button" class="btn big" id="recBtn"><span aria-hidden="true" class="th-ico"></span>体温を記録</button>
+    </div>
+
+    <ul class="people" id="people" aria-live="polite"></ul>
+    <div class="add-person" id="addPersonWrap" hidden>
+      <button type="button" class="btn ghost small" id="addPersonBtn"><span aria-hidden="true">＋</span>家族を追加</button>
+    </div>
+
+    <section class="recent" id="recent" hidden>
+      <div class="sec-h"><h2>記録</h2><span id="recentN"></span></div>
+      <div class="filter" id="filter" role="group" aria-label="表示する人"></div>
+      <ol class="recs" id="recs"></ol>
+      <button type="button" class="btn ghost small more" id="moreBtn" hidden>もっと見る</button>
+    </section>
+
+    <aside class="picks" id="picks" hidden aria-labelledby="pkH">
+      <h2 id="pkH">あると便利なもの</h2>
+      <ul id="pickList"></ul>
+      <p class="pk-note">リンクから買うと、運営に紹介料が入ることがあります。</p>
+    </aside>
+  </section>
+
+  <!-- 1人の詳しい画面 -->
+  <section id="detail" hidden aria-labelledby="dName">
+    <div class="d-top">
+      <button type="button" class="btn ghost small" id="dBack">‹ 家族の一覧</button>
+      <button type="button" class="btn ghost small" id="dEdit">名前・平熱を編集</button>
+    </div>
+    <div class="d-card" id="dCard">
+      <h2 id="dName"></h2>
+      <p class="d-note" id="dNote"></p>
+      <div class="range" role="group" aria-label="グラフの期間" id="dRange"></div>
+      <div class="graph big" id="dGraph"></div>
+      <p class="g-cap" id="dCap"></p>
+      <div class="row-btns">
+        <button type="button" class="btn" id="dRec">記録する</button>
+        <button type="button" class="btn ghost" id="dShow">病院で見せる</button>
+      </div>
+    </div>
+    <ol class="recs" id="dRecs"></ol>
+    <p class="none" id="dNone" hidden>まだ記録がありません。</p>
+  </section>
+
+  <!-- 病院で見せる -->
+  <section id="show" hidden aria-labelledby="sName">
+    <div class="d-top noprint">
+      <button type="button" class="btn ghost small" id="sBack">‹ 戻る</button>
+      <div class="range" role="group" aria-label="まとめる期間" id="sRange"></div>
+    </div>
+    <article class="sheet" id="sheet">
+      <h2 id="sName"></h2>
+      <p class="s-span" id="sSpan"></p>
+      <p class="s-pnote" id="sPnote" hidden></p>
+      <div class="s-nums" id="sNums"></div>
+      <div class="graph mid" id="sGraph"></div>
+      <h3>症状</h3>
+      <ul class="s-list" id="sSym"></ul>
+      <h3>飲んだ薬</h3>
+      <ul class="s-list" id="sMed"></ul>
+      <h3>記録</h3>
+      <table class="s-table">
+        <thead><tr><th scope="col">日時</th><th scope="col">体温</th><th scope="col">症状・薬・メモ</th></tr></thead>
+        <tbody id="sRows"></tbody>
+      </table>
+      <p class="s-fine">家で測って記録したものです。体温計や測る場所で値が違うことがあります。</p>
+    </article>
+    <div class="row-btns noprint">
+      <button type="button" class="btn ghost small" id="sCopy">文字でコピー</button>
+    </div>
+    <p class="msg noprint" id="sMsg" role="status"></p>
+  </section>
+
+  <section class="care" aria-labelledby="careH">
+    <h2 id="careH">このメモについて</h2>
+    <p>このアプリは記録のためのもので、病気かどうかや、病院に行くべきかどうかは判断しません。気になるときや、いつもと様子が違うときは、医療機関に相談してください。</p>
+    <p>夜間や休日に子どもの体調で迷ったときは、子ども医療電話相談（#8000）、大人も含めた救急の相談は救急安心センター（#7119。実施していない地域もあります）があります。急ぐときは119番に電話してください。</p>
+  </section>
+
+  <details class="box">
+    <summary>データの引っ越し</summary>
+    <p>記録はこの端末にだけあります。機種変更のときは、ファイルに書き出して、新しい端末で読み込みます。</p>
+    <div class="row-btns">
+      <button type="button" class="btn ghost small" id="expBtn">ファイルに書き出す</button>
+      <label class="btn ghost small file-btn">ファイルを読み込む<input type="file" id="impFile" accept="application/json,.json"></label>
+    </div>
+    <p class="msg" id="moveMsg" role="status"></p>
+  </details>
+
+  <footer class="foot">
+    <p>体温の記録は、この端末にだけ保存されます。</p>
+    <p>開発：UBUGOE Lab（UBUGOE 運営）</p>
+    <p><a href="../">UBUGOE Lab</a></p>
+  </footer>
+</main>
+
+<dialog id="edit" class="dlg" aria-labelledby="eH">
+  <form id="form" class="dlg-in" novalidate>
+    <h2 id="eH">体温を記録</h2>
+    <fieldset class="chips-f">
+      <legend>だれの記録？</legend>
+      <div class="chips who" id="whoChips"></div>
+      <div class="inline-add" id="whoAdd" hidden>
+        <input id="whoName" type="text" maxlength="12" autocomplete="off" placeholder="名前" aria-label="家族の名前">
+        <button type="button" class="btn small" id="whoOk">追加</button>
+        <button type="button" class="btn ghost small" id="whoNo">やめる</button>
+      </div>
+    </fieldset>
+    <div class="temp-f">
+      <label for="fTemp">体温</label>
+      <div class="temp-row">
+        <button type="button" class="step" id="tMinus" aria-label="0.1度下げる">−</button>
+        <div class="temp-in"><input id="fTemp" type="text" inputmode="decimal" maxlength="5" autocomplete="off" placeholder="37.2"><span>℃</span></div>
+        <button type="button" class="step" id="tPlus" aria-label="0.1度上げる">＋</button>
+      </div>
+      <p class="hint">測らなかったときは空けたままで、症状や薬だけ記録できます。</p>
+    </div>
+    <div class="when-f">
+      <label class="field"><span>日時</span><input id="fAt" type="datetime-local"></label>
+      <button type="button" class="btn ghost small" id="atNow">今にする</button>
+    </div>
+    <fieldset class="chips-f">
+      <legend>症状（いくつでも）</legend>
+      <div class="chips multi" id="symChips"></div>
+    </fieldset>
+    <fieldset class="chips-f">
+      <legend>飲んだ薬</legend>
+      <div class="chips multi" id="medChips"></div>
+      <p class="hint">薬の名前は、袋や箱に書いてあるとおりに入れると、病院で伝えやすくなります。</p>
+    </fieldset>
+    <label class="field"><span>メモ</span><input id="fMemo" type="text" maxlength="60" autocomplete="off" placeholder="水分はとれている。夜は2回起きた"></label>
+    <p class="err" id="fErr" role="alert"></p>
+    <div class="dlg-acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="eCancel">キャンセル</button>
+    </div>
+    <button type="button" class="link-danger" id="eDel" hidden>この記録を消す</button>
+  </form>
+</dialog>
+
+<dialog id="pEdit" class="dlg" aria-labelledby="pH">
+  <form id="pForm" class="dlg-in" novalidate>
+    <h2 id="pH">家族を編集</h2>
+    <label class="field"><span>名前<em>必須</em></span><input id="pName" type="text" maxlength="12" autocomplete="off" placeholder="はると"></label>
+    <fieldset class="chips-f">
+      <legend>色</legend>
+      <div class="swatches" id="pColors"></div>
+    </fieldset>
+    <label class="field"><span>ふだんの体温（平熱）</span><input id="pNormal" type="text" inputmode="decimal" maxlength="4" autocomplete="off" placeholder="36.4"></label>
+    <p class="hint">入れると、グラフに点線で出ます。</p>
+    <label class="field"><span>病院で伝えたいこと</span><input id="pNote" type="text" maxlength="60" autocomplete="off" placeholder="5歳、体重18kg。卵アレルギー"></label>
+    <p class="err" id="pErr" role="alert"></p>
+    <div class="dlg-acts">
+      <button class="btn" type="submit">保存</button>
+      <button class="btn ghost" type="button" id="pCancel">キャンセル</button>
+    </div>
+    <button type="button" class="link-danger" id="pDel" hidden>この人と記録を消す</button>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">元に戻す</button></div>
+<script src="free.js"></script>
+<script src="picks.js"></script>
+<script src="app.js"></script>
+<script src="../pwa.js"></script>
+</body></html>

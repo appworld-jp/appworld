@@ -1,0 +1,38 @@
+{
+  "name": "帰省じたく",
+  "short_name": "帰省じたく",
+  "description": "帰る日・戻る日・行き先を入れると、移動の予約、持ち物、お土産、留守中のことをチェック表にします。家族ごとの持ち物も分けて確かめられます。",
+  "lang": "ja",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#D45A22",
+  "theme_color": "#D45A22",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
