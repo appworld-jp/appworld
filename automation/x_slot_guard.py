@@ -8,6 +8,7 @@ GitHub の時刻指定の実行は、混んでいると大きく遅れたり、�
   - 今日のその回の時間帯に、すでに投稿の手順が成功した実行があれば出さない（二重投稿を防ぐ）
   - お知らせ（手で本文を入れた実行。名前に「お知らせ」が付く）は数えない
 手で動かした実行（workflow_dispatch）は、指定された回でそのまま出す。
+ただし auto=1 で起こした実行（Cloudflare の Cron。automation/cron-worker/）は、時刻指定の実行と同じに扱う。
 ワークフローは concurrency で1つずつ動かすので、前の実行が終わってから次が見に来る。
 
 結果は GITHUB_OUTPUT に slot=0|1 と go=yes|no で書く。読むのは GitHub の Actions の記録だけ（書き込みはしない）。
@@ -72,7 +73,8 @@ def posted_today(now: datetime) -> set:
 
 if __name__ == "__main__":
     now = datetime.now(JST)
-    manual = os.environ.get("EVENT", "") == "workflow_dispatch"
+    # 外の Cron（Cloudflare）から auto=1 で起こした実行は、時刻指定の実行と同じに扱う
+    manual = os.environ.get("EVENT", "") == "workflow_dispatch" and os.environ.get("INPUT_AUTO", "") != "1"
     try:
         posted = set() if manual else posted_today(now)
     except Exception as e:  # 記録が読めないときは出さない（毎回動くので、次の実行で読めれば出る。二重投稿の方を避ける）

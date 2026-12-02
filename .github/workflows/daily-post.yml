@@ -8,6 +8,9 @@
 # the current time: 8-20 JST is the morning slot, 20-24 the evening slot, and a
 # slot posts only once a day (it reads this workflow's own run log). Runs are
 # serialized with concurrency so two runs never post the same slot.
+# A Cloudflare Worker (automation/cron-worker/) can also start it at fixed
+# times with workflow_dispatch and auto=1, which the guard treats like a
+# scheduled run.
 name: daily-x-post
 run-name: daily-x-post ${{ (github.event_name == 'workflow_dispatch' && inputs.text != '') && 'お知らせ' || 'auto' }}
 on:
@@ -17,6 +20,11 @@ on:
     inputs:
       slot:
         description: "0 = 朝（新着を優先）、1 = 夜（今日のアプリ）"
+        type: choice
+        options: ["0", "1"]
+        default: "0"
+      auto:
+        description: "1 = 時刻指定の代わりに外から起こした実行（Cloudflare の Cron）。今の時刻で回を決め、1回ずつ出す"
         type: choice
         options: ["0", "1"]
         default: "0"
@@ -43,6 +51,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
           INPUT_SLOT: ${{ inputs.slot }}
+          INPUT_AUTO: ${{ inputs.auto }}
         run: python3 automation/x_slot_guard.py
       - name: Post to X
         if: steps.guard.outputs.go == 'yes'
