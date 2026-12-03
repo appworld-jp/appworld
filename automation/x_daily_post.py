@@ -93,6 +93,18 @@ def spotlight(apps: list[dict], day: date, site_url: str, hooks: dict, slot: int
     return text
 
 
+RECRUIT = [  # 日曜の夜は、アプリを作った人への掲載のお願い（週ごとに順番に）
+    "AIでアプリを作った方へ。\n\nUBUGOE では、AIを使って作ったアプリを無料で紹介しています。試作中でも大丈夫です。公開日にトップで紹介し、紹介ページはずっと残ります。\n\n{submit}\n#個人開発",
+    "週末に作ったアプリ、まだ誰にも見せていませんか。\n\nUBUGOE なら、申し込みは5分ほど、掲載は無料です。作ったアプリが、最初のユーザーに出会える場所にしたいと思っています。\n\n{submit}\n#個人開発",
+    "Claude Code や Cursor で作ったアプリを、紹介させてください。\n\n掲載は無料で、作った人の言葉で紹介します（申し込みは GitHub から）。\n\n{submit}\n#個人開発",
+]
+
+
+def recruit(day: date, site_url: str) -> str:
+    """日曜の夜の、掲載のお願い。週ごとに文を変える"""
+    return RECRUIT[day.isocalendar()[1] % len(RECRUIT)].format(submit=f"{site_url.rstrip('/')}/submit.html")
+
+
 def oauth1_header(method: str, url: str, keys: dict) -> str:
     params = {
         "oauth_consumer_key": keys["X_API_KEY"],
@@ -151,6 +163,8 @@ if __name__ == "__main__":
         sys.exit(0)
     slot = (1 if time.localtime().tm_hour >= 15 else 0) if args.slot == "auto" else int(args.slot)
     text = compose(apps, args.today, args.site_url) if slot == 0 else None
+    if slot == 1 and args.today.weekday() == 6:  # 日曜の夜は掲載のお願い
+        text = recruit(args.today, args.site_url)
     if text is None:
         hooks = json.loads(HOOKS.read_text(encoding="utf-8")) if HOOKS.exists() else {}
         text = spotlight(apps, args.today, args.site_url, hooks, slot)

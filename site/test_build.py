@@ -136,8 +136,8 @@ class BuildTest(unittest.TestCase):
     def test_app_page_is_complete_without_script(self):
         self.run_build()
         text = (self.out / "app-kondate.html").read_text(encoding="utf-8")
-        for needle in ["<title>こんだて帖 | UBUGOE</title>",
-                       f'<meta name="description" content="{KONDATE_TAGLINE}">',
+        for needle in ["<title>こんだて帖｜",
+                       f'<meta name="description" content="{KONDATE_TAGLINE}。',
                        '<link rel="canonical" href="https://ubugoe.jp/app-kondate">',
                        '<meta property="og:title"', '<meta property="og:description"', '<meta property="og:url"',
                        '<meta property="og:type"', '<meta property="og:site_name" content="UBUGOE">',

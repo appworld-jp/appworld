@@ -62,5 +62,14 @@ class SpotlightTest(unittest.TestCase):
         self.assertEqual(len(set(seen[:56])), 56)  # 4週間で全部のアプリが一回ずつ出る
 
 
+class RecruitTest(unittest.TestCase):
+    def test_recruit_posts_fit_and_link_to_the_submit_page(self):
+        for n in range(6):
+            day = date(2026, 12, 6) + timedelta(weeks=n)  # 日曜
+            text = x_daily_post.recruit(day, "https://ubugoe.jp")
+            self.assertIn("https://ubugoe.jp/submit.html", text)
+            self.assertLessEqual(x_daily_post.weight(text), x_daily_post.MAX_WEIGHT)
+
+
 if __name__ == "__main__":
     unittest.main()

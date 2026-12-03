@@ -451,7 +451,10 @@ def detail(site: Site, app: dict, live: list[dict]) -> str:
     <p class="d-report">問題のある掲載を見つけたら、<a href="about.html#report">通報・お問い合わせ</a>からお知らせください。</p>
   </div>
 </main>"""
-    return page(site, path=f"app-{aid}.html", title=f"{app['name']} | {SITE_NAME}", desc=app["tagline"], body=body,
+    # 検索で見つけやすいよう、題名に「ひとこと」も入れ、説明は説明文の頭まで使う
+    desc = app["tagline"] + "。" + app.get("description", "")
+    desc = desc if len(desc) <= 120 else desc[:119] + "…"
+    return page(site, path=f"app-{aid}.html", title=f"{app['name']}｜{app['tagline']} | {SITE_NAME}", desc=desc, body=body,
                 css=("apps.css", "detail.css"), js=("detail.js",), current="apps.html", og_type="article", app=app)
 
 
