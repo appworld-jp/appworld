@@ -43,7 +43,7 @@ const chars = (s) => [...s].length;
 function readApp(slug) {
   const dir = join(LAB, slug);
   const html = readFileSync(join(dir, "index.html"), "utf8");
-  const title = decode((html.match(/<title>([^<]*)<\/title>/) || [])[1] || "").trim();
+  const title = decode((html.match(/<title>([^<]*)<\/title>/) || [])[1] || "").split("｜")[0].trim();
   if (!title) throw new Error(`${slug}: <title> がありません`);
   const desc = decode((html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || "");
   // first theme-color (the light one when there are media variants)
