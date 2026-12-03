@@ -53,4 +53,4 @@ jobs:
           git add "site/apps/issue-$ISSUE.json"
           git commit -m "Listing request #$ISSUE"
           git push --force -u origin "$branch"
-          gh pr create --title "掲載: #$ISSUE" --body "Closes #$ISSUE. 自動チェック済み。内容を確認してマージすると公開されます。" --head "$branch" || true
+          gh pr create --title "掲載: #$ISSUE" --body "Closes #$ISSUE. 自動チェック済み。運営の清書（誤字や読みやすさを軽く整える）を申請者に見せ、申請者の OK をもらってからマージしてください（D-035）。マージすると公開されます。" --head "$branch" || true

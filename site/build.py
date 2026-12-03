@@ -465,7 +465,7 @@ def submit_page(site: Site) -> str:
     <section class="sub-hero" aria-labelledby="sub-h">
       <div class="sub-copy">
         <h1 id="sub-h">あなたのアプリを、<br>最初のユーザーへ。</h1>
-        <p class="lead"><span>AIを使って作ったアプリを、無料で掲載できます。</span><span>試作中のアプリも歓迎です。</span><span>公開日にトップページの「新着」で紹介され、</span><span>紹介ページはその後もずっと残ります。</span></p>
+        <p class="lead"><span>AIを使って作ったアプリを、無料で掲載できます。</span><span>試作中のアプリも歓迎です。</span><span>運営が文を軽く整え、あなたの OK のあと、公開日にトップページの「新着」で紹介され、</span><span>紹介ページはその後もずっと残ります。</span></p>
         <div class="acts"><a class="btn" href="{go}" target="_blank" rel="noopener noreferrer">申請フォームを開く<i>GitHub</i></a><a class="link" href="#ready">準備するものを見る</a></div>
       </div>
       <dl class="facts glass">
@@ -480,7 +480,7 @@ def submit_page(site: Site) -> str:
       <div class="head"><h2 id="flow-h">掲載までの流れ</h2></div>
       <ol class="steps">
         <li class="glass"><span class="cap">01</span><b>申請フォームに入力</b><span>下の「準備するもの」を入力して送信します。送信後すぐに、リンクの自動チェックの結果が届きます。</span></li>
-        <li class="glass"><span class="cap">02</span><b>運営が確認</b><span>内容とリンク先を確認します。目安は1〜2日です。修正をお願いする場合は、申請ページでお知らせします。</span></li>
+        <li class="glass"><span class="cap">02</span><b>運営が確認</b><span>内容とリンク先を確認し、誤字や読みやすさを軽く整えます（意味や事実は変えません）。整えた文を申請ページでお見せするので、よければ「OK」と返事をください。目安は1〜2日です。</span></li>
         <li class="glass"><span class="cap">03</span><b>公開</b><span>申請の順に、1日10件まで公開します。公開日には、トップページの「新着」に並びます。</span></li>
       </ol>
     </section>
@@ -562,7 +562,7 @@ def about_page(site: Site) -> str:
       <li>掲載するかどうかは運営が判断します。理由を詳しくお伝えできない場合があります。</li>
       <li>掲載後でも、問題が見つかった場合や申請者から依頼があった場合は、運営の判断で取り下げます。</li>
       <li>掲載されたアプリの内容や安全性は、開発者が責任を持ちます。運営はリンク先を自動と目視で確認していますが、アプリの安全や品質を保証するものではありません。アプリを使うときは、ご自身でも確かめてください。</li>
-      <li>申請された文章は、このサイトと運営の X アカウントでの紹介に使います。</li>
+      <li>申請された文章は、このサイトと運営の X アカウントでの紹介に使います。掲載の前に、運営が誤字や読みやすさ、この規約に合わない言い方を軽く整えることがあります。整えた文は申請者に確かめてもらい、OK をいただいてから公開します。</li>
       <li>この規約は変更することがあります。変更したときは、このページでお知らせします。</li>
     </ol>
 

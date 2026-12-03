@@ -88,6 +88,8 @@ if __name__ == "__main__":
         print("自動チェックで直してほしい点があります:\n" + "\n".join(f"- {e}" for e in errors))
         sys.exit(1)
     print(f"自動チェックを通りました。公開予定日: {listing['launch_date']}（運営の承認後）")
+    print("掲載の前に、運営が誤字や読みやすさを軽く整えることがあります（意味や事実は変えません）。"
+          "整えた文はこのページでお見せするので、よければ「OK」と返事をください。OK をいただいてから公開します。")
     for w in warnings:
         print(f"- 運営が確認: {w}")
     if args.write:
