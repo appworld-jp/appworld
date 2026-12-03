@@ -169,7 +169,7 @@
     let head;
     if (!w) head = "洗濯の記号を選ぶと、洗い方が分かります。";
     else if (w.id === "wno") head = "家では洗えません。クリーニング店へ。";
-    else if (w.id === "whand") head = "手洗いで、40℃まで。";
+    else if (w.k === "hand") head = `手洗いで、${w.id === "whand30" ? 30 : 40}℃まで。`;
     else head = `洗濯機の${w.bars === 2 ? "いちばん弱いコース" : w.bars === 1 ? "弱いコース" : "標準コース"}で、${w.t}℃まで。`;
     if (w) steps.push(["洗う", w.do]);
     if (b && !(w && w.id === "wno")) steps.push(["漂白", b.do]);
