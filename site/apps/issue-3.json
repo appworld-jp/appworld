@@ -1,0 +1,15 @@
+{
+  "id": "issue-3",
+  "name": "LiveBridge",
+  "tagline": "海外動画やライブ配信に原文と翻訳字幕を重ねるAndroidアプリ",
+  "description": "[開発のきっかけを紹介した韓国の記事](https://www.aipostkorea.com/news/articleView.html?idxno=13427)\n\n対応するアプリで外国語の動画やライブ配信を再生すると、LiveBridgeが音声を認識し、映像の上に翻訳字幕を表示します。聞き慣れない地名や表現は、認識された原文と訳を並べて確認できます。Android 11以降とインターネット接続が必要です。音声や通信環境によって認識の誤りや表示の遅れが生じることがあります。\n\n![ケネディ演説の英語原文と韓国語訳を並べた実画面](https://github.com/user-attachments/assets/76785192-65f3-4d8f-b10f-3a2befb0d3f9)\n\n![LiveBridge 紹介ポスター](https://github.com/user-attachments/assets/4c08692b-51b3-4a8e-875d-fe2b15178df5)",
+  "platform": "android",
+  "category": "learning",
+  "ai_tools": [
+    "Codex"
+  ],
+  "maker_name": "LiveBridge",
+  "url": "https://play.google.com/store/apps/details?id=local.livebridge.free",
+  "beta": false,
+  "launch_date": "2026-12-05"
+}
