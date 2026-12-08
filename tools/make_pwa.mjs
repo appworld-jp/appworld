@@ -24,7 +24,7 @@ const ICONS = ["icon.svg", "icon-180.png", "icon-192.png", "icon-512.png", "icon
 
 // ---------- pick apps ----------
 const args = process.argv.slice(2);
-const listed = new Set([...readFileSync(join(LAB, "index.html"), "utf8").matchAll(/href="([a-z0-9-]+)\/"/g)].map((m) => m[1]));
+const listed = new Set([...readFileSync(join(LAB, "index.html"), "utf8").matchAll(/href="\/?([a-z0-9-]+)\/"/g)].map((m) => m[1]));
 let slugs;
 if (args.length) {
   slugs = args;

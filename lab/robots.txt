@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+# アプリは /<id>/ の1階層だけ。それより深い URL は存在しない
+Disallow: /*/*/
 
 Sitemap: https://lab.ubugoe.jp/sitemap.xml
