@@ -3,7 +3,7 @@
 
 - <title> を「名前｜ひとこと」にする（掲載 JSON の name と tagline から）
 - canonical、Open Graph（og:image は本サイトの共有画像 https://ubugoe.jp/og/<id>.png）、X のカードを足す
-- lab/sitemap.xml と lab/robots.txt を書く
+- lab/sitemap.xml と lab/robots.txt を書く（robots.txt は2階層より深い URL を読ませない）
 外部のスクリプトは読み込まない（meta と link を足すだけ）。表示する文字はエスケープする。
 
     python3 -I tools/lab_seo.py            # すべての運営アプリ
@@ -44,7 +44,7 @@ def main() -> None:
         urls.append(url); done += 1
     (LAB / "sitemap.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                      + "".join(f"<url><loc>{e(u)}</loc></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
-    (LAB / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {LAB_URL}sitemap.xml\n", encoding="utf-8")
+    (LAB / "robots.txt").write_text(f"User-agent: *\nAllow: /\n# アプリは /<id>/ の1階層だけ。それより深い URL は存在しない\nDisallow: /*/*/\n\nSitemap: {LAB_URL}sitemap.xml\n", encoding="utf-8")
     print(f"{done} pages, sitemap {len(urls)} urls")
 
 if __name__ == "__main__":
