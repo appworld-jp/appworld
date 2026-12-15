@@ -42,7 +42,7 @@ jobs:
   post:
     if: vars.SITE_URL != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Decide the slot
@@ -63,3 +63,28 @@ jobs:
           TZ: Asia/Tokyo
           ANNOUNCE: ${{ inputs.text }}   # 本文は環境変数で渡し、シェルのコマンドに埋め込まない
         run: python3 automation/x_daily_post.py --post --slot "${{ steps.guard.outputs.slot }}" --site-url "${{ vars.SITE_URL }}" --text "$ANNOUNCE"
+      # 夜の回のあと、同じ「今日のアプリ」を Instagram（@ubugoe_official）にリールとストーリーで出す。
+      # X が失敗しても出す（always）。お知らせを手で出したときは出さない。シークレットが無いあいだは何もしない。
+      - name: Check Instagram secrets
+        id: ig
+        if: always() && steps.guard.outputs.go == 'yes' && steps.guard.outputs.slot == '1' && inputs.text == ''
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: |
+          if [ -n "$IG_USER_ID" ] && [ -n "$IG_ACCESS_TOKEN" ]; then echo "ready=yes" >> "$GITHUB_OUTPUT"; else echo "Instagram のシークレットがまだないので出さない"; fi
+      - name: Install video tools
+        if: always() && steps.ig.outputs.ready == 'yes'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk ffmpeg > /dev/null
+          python3 -m pip install -q pillow fonttools brotli playwright
+          python3 -m playwright install --with-deps chromium > /dev/null
+      - name: Post to Instagram
+        if: always() && steps.ig.outputs.ready == 'yes'
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_GRAPH_HOST: ${{ vars.IG_GRAPH_HOST }}
+          TZ: Asia/Tokyo
+        run: python3 automation/ig_reel.py --post
