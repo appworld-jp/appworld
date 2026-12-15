@@ -23,6 +23,7 @@
 .d-own h2{font-size:28px;font-weight:700;line-height:1.3}
 .d-own p{margin:16px 0 0;font-size:17px;line-height:1.8;color:var(--ink-2)}
 .d-own-r{display:grid;gap:16px;justify-items:start}
+.d-own .d-pay{margin:-4px 0 0;font-size:16px;line-height:1.6;color:var(--ink-2)}
 .d-own .d-price{margin:0;font-family:var(--d);font-stretch:125%;font-weight:900;font-size:56px;line-height:1;letter-spacing:-.03em;color:var(--ink)}
 
 .d-cols{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:32px;align-items:start}

@@ -426,7 +426,8 @@ def detail(site: Site, app: dict, live: list[dict]) -> str:
       <div><h2 id="own-h">このアプリを、自分用にする</h2>
         <p>気に入ったら、このアプリの中身（プログラム一式）を買って、自分のアプリとして公開できます。改造の手順書つきで、見た目や項目は AI に頼めば変えられます。</p></div>
       <div class="d-own-r"><p class="d-price">¥300</p>
-        <a class="btn" href="https://ubugoe.booth.pm/items/{e(str(booth))}" rel="noopener" target="_blank">BOOTH で手に入れる</a>
+        <a class="btn" href="https://ubugoe.booth.pm/items/{e(str(booth))}" rel="noopener" target="_blank">300円で手に入れる</a>
+        <p class="d-pay">お支払いは BOOTH（pixiv のお店）で行います</p>
         <a class="link" href="{BOOTH_SHOP}" rel="noopener" target="_blank">100個まとめて ¥6,980</a></div>
     </section>"""
     tools = "、".join(f'<a href="apps.html?{e(urlencode({"q": t}))}">{e(t)}</a>' for t in app["ai_tools"])
