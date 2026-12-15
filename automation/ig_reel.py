@@ -158,23 +158,6 @@ def jp_font(size: int, bold: bool = True) -> ImageFont.FreeTypeFont:
     raise SystemExit("日本語フォント（fonts-noto-cjk）がない")
 
 
-def on_white(hex_color: str) -> tuple[int, int, int]:
-    """白い文字が読めるところまで暗くした色（site/build.py の on_white_text と同じ考え方）"""
-    r, g, b = (int(hex_color[i:i + 2], 16) for i in (1, 3, 5))
-
-    def lum(cs):
-        def ch(c):
-            c /= 255
-            return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
-        return 0.2126 * ch(cs[0]) + 0.7152 * ch(cs[1]) + 0.0722 * ch(cs[2])
-    for step in range(0, 101, 2):
-        k = 1 - step / 100
-        cs = (round(r * k), round(g * k), round(b * k))
-        if 1.05 / (lum(cs) + 0.05) >= 4.5:
-            return cs
-    return (0, 0, 0)
-
-
 NO_START = "、。，．・：；？！ゃゅょっャュョッァィゥェォー）」』"
 
 
@@ -236,19 +219,27 @@ def rounded(im: Image.Image, r: int) -> Image.Image:
     return out
 
 
+INK, TINT, LINE = (26, 26, 26), (242, 242, 243), (227, 227, 230)
+
+
 def scenes(a: dict, hook: str, shot: pathlib.Path):
-    bg = on_white(a.get("color") or "#1A1A1A")
+    """どのアプリも同じ配色（白・黒・薄い灰色。サイトと同じ）。色はアプリのアイコンと画面だけ"""
     white = (255, 255, 255)
     raw = Image.open(LAB / a["id"] / "icon-512.png").convert("RGBA")
     icon = Image.new("RGBA", raw.size, (255, 255, 255, 255))  # 透明なアイコンも白い台に載せる
     icon.alpha_composite(raw)
 
-    def base() -> Image.Image:
+    def base(bg=white, fg=INK) -> Image.Image:
         im = Image.new("RGB", (W, H), bg)
-        ImageDraw.Draw(im).text((80, 96), "UBUGOE", font=latin_font(44), fill=white)
+        ImageDraw.Draw(im).text((80, 96), "UBUGOE", font=latin_font(44), fill=fg)
         return im
 
-    # 場面1: ひとこと＋アプリの名前
+    ic = rounded(icon.resize((150, 150)), 34)
+    ic_line = Image.new("RGBA", (154, 154), (0, 0, 0, 0))  # 白いアイコンが白地に溶けないよう、細い線で囲む
+    ImageDraw.Draw(ic_line).rounded_rectangle((0, 0, 153, 153), 36, fill=LINE + (255,))
+    ic_line.paste(ic, (2, 2), ic)
+
+    # 場面1: ひとこと＋アプリの名前（白地に黒）
     s1 = base()
     d = ImageDraw.Draw(s1)
     for size in (104, 96, 88, 80, 72, 64):  # 言葉の途中で折らずに入る、いちばん大きい文字
@@ -260,29 +251,31 @@ def scenes(a: dict, hook: str, shot: pathlib.Path):
         lines = wrap(hook, f, W - 160)
     y = 560 - len(lines) * 70
     for ln in lines:
-        d.text((80, y), ln, font=f, fill=white)
+        d.text((80, y), ln, font=f, fill=INK)
         y += round(f.size * 1.45)
-    y += 80
-    ic = rounded(icon.resize((150, 150)), 34)
-    s1.paste(ic, (80, y), ic)
-    nf = jp_font(64)
-    d.text((260, y + 75), a["name"], font=nf, fill=white, anchor="lm")
+    y += 60
+    d.line((80, y, W - 80, y), fill=INK, width=6)
+    y += 60
+    s1.paste(ic_line, (78, y - 2), ic_line)
+    d.text((260, y + 75), a["name"], font=jp_font(64), fill=INK, anchor="lm")
     tf = jp_font(46, bold=False)
     ty = y + 210
     for ln in wrap(a["tagline"], tf, W - 160)[:3]:
-        d.text((80, ty), ln, font=tf, fill=white)
+        d.text((80, ty), ln, font=tf, fill=INK)
         ty += 70
 
-    # 場面2: 画面（スマホの枠の中で流れる）
+    # 場面2: 画面（上は白、下は薄い灰色の台。スマホの枠の中で流れる）
     head = base()
     d = ImageDraw.Draw(head)
-    d.text((80, 200), a["name"], font=jp_font(76), fill=white)
-    d.text((80, 310), "登録なし・無料ですぐ使える", font=jp_font(46, bold=False), fill=white)
+    d.text((80, 200), a["name"], font=jp_font(76), fill=INK)
+    d.text((80, 310), "登録なし・無料ですぐ使える", font=jp_font(46, bold=False), fill=INK)
+    d.rectangle((0, 470, W, H), fill=TINT)
+    d.line((0, 470, W, 470), fill=INK, width=6)
     sc = Image.open(shot).convert("RGB")
     pw = 700
     sc = sc.resize((pw - 40, round(sc.height * (pw - 40) / sc.width)))
-    ph = 1360
-    frame_top = 440
+    ph = 1340
+    frame_top = 530
 
     def s2(t: float) -> Image.Image:
         im = head.copy()
@@ -291,23 +284,18 @@ def scenes(a: dict, hook: str, shot: pathlib.Path):
         k = min(1.0, max(0.0, (t - 0.6) / 4.2))
         k = k * k * (3 - 2 * k)  # ゆっくり始まり、ゆっくり止まる
         off = round(travel * k)
-        phone = Image.new("RGB", (pw, ph), (17, 17, 17))
+        phone = Image.new("RGB", (pw, ph), INK)
         phone.paste(sc.crop((0, off, sc.width, off + view)), (20, 20))
         phone = rounded(phone, 64)
-        sh = Image.new("RGBA", (pw + 120, ph + 120), (0, 0, 0, 0))
-        ImageDraw.Draw(sh).rounded_rectangle((60, 80, pw + 60, ph + 60), 64, fill=(0, 0, 0, 110))
-        sh = sh.filter(ImageFilter.GaussianBlur(28))
-        im.paste(sh, ((W - pw) // 2 - 60, frame_top - 60), sh)
         im.paste(phone, ((W - pw) // 2, frame_top), phone)
         return im
 
-    # 場面3: 無料・登録なし／プロフィールのリンク
-    s3 = base()
+    # 場面3: 締め（黒地に白。サイトの下の帯と同じ）
+    s3 = base(INK, white)
     d = ImageDraw.Draw(s3)
-    rows = [("登録なし・無料で", jp_font(84)), ("ブラウザですぐ使える", jp_font(84))]
     y = 620
-    for txt, fnt in rows:
-        d.text((80, y), txt, font=fnt, fill=white)
+    for txt in ("登録なし・無料で", "ブラウザですぐ使える"):
+        d.text((80, y), txt, font=jp_font(84), fill=white)
         y += 130
     y += 90
     d.text((80, y), "プロフィールのリンクから", font=jp_font(56), fill=white)
