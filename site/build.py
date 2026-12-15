@@ -162,6 +162,7 @@ NAV = [("index.html", "ホーム", "ホーム", "home"), ("apps.html", "アプ�
        ("submit.html", "掲載する", "掲載する", "add")]
 # The code of each operator app is sold on BOOTH (tools/lab_booth.json: app id -> item number).
 BOOTH_SHOP = "https://ubugoe.booth.pm/"
+BOOTH_SET = "https://ubugoe.booth.pm/items/9401293"  # 自分の名前で公開セット（アプリはバリエーションで選ぶ）
 _BOOTH_FILE = HERE.parent / "tools" / "lab_booth.json"
 BOOTH_ITEMS = json.loads(_BOOTH_FILE.read_text(encoding="utf-8")) if _BOOTH_FILE.is_file() else {}
 TAB_ICONS = {
@@ -362,9 +363,10 @@ def home(site: Site, live: list[dict]) -> str:
 <section class="sec g prices" aria-labelledby="price-h">
   <div class="in row split">
     <h2 class="big" id="price-h" aria-label="料金"><span>Price.</span></h2>
-    <ul class="three">
+    <ul class="three four">
       <li><p class="price">¥0</p><p>使うだけなら、すべて無料。</p></li>
-      <li><p class="price">¥300</p><p>1つのアプリの中身（プログラム一式）。改造の手順書つき。</p></li>
+      <li><p class="price">¥300</p><p>1つのアプリの中身。改造の手順書つき。</p></li>
+      <li><p class="price">¥1,480</p><p>自分の名前で公開セット。AI への指示書、公開手順、ひな形つき。</p></li>
       <li><p class="price">¥6,980</p><p>運営の100個のアプリの中身をまとめて。</p></li>
     </ul>
     <div class="more"><a class="link" href="{BOOTH_SHOP}" rel="noopener" target="_blank">BOOTH のお店を見る</a></div>
@@ -423,12 +425,16 @@ def detail(site: Site, app: dict, live: list[dict]) -> str:
     own = ""
     if booth:
         own = f"""<section class="d-own glass" id="own" aria-labelledby="own-h">
-      <div><h2 id="own-h">このアプリを、自分用にする</h2>
-        <p>気に入ったら、このアプリの中身（プログラム一式）を買って、自分のアプリとして公開できます。改造の手順書つきで、見た目や項目は AI に頼めば変えられます。</p></div>
-      <div class="d-own-r"><p class="d-price">¥300</p>
-        <a class="btn" href="https://ubugoe.booth.pm/items/{e(str(booth))}" rel="noopener" target="_blank">300円で手に入れる</a>
-        <p class="d-pay">お支払いは BOOTH（pixiv のお店）で行います</p>
-        <a class="link" href="{BOOTH_SHOP}" rel="noopener" target="_blank">100個まとめて ¥6,980</a></div>
+      <h2 id="own-h">このアプリを、自分用にする</h2>
+      <p>気に入ったら、このアプリの中身（プログラム一式）を手に入れて、自分のアプリとして公開できます。見た目や項目は AI に頼めば変えられます。</p>
+      <ul class="plans">
+        <li><p class="d-price">¥300</p><h3>中身だけ</h3><p>プログラム一式と、改造の手順書。</p>
+          <a class="btn-o" href="https://ubugoe.booth.pm/items/{e(str(booth))}" rel="noopener" target="_blank">300円で手に入れる</a></li>
+        <li><p class="d-price">¥1,480</p><h3>自分の名前で公開セット</h3><p>中身に加えて、AI への指示書、図つきの公開手順、アイコンとシェア画像を作る道具、紹介文のひな形。</p>
+          <p class="pick">買うときに「{e(app["name"])}」を選んでください</p>
+          <a class="btn" href="{BOOTH_SET}" rel="noopener" target="_blank">1,480円で手に入れる</a></li>
+      </ul>
+      <p class="d-pay">お支払いは BOOTH（pixiv のお店）で行います。<a class="link" href="{BOOTH_SHOP}" rel="noopener" target="_blank">100個まとめて ¥6,980</a></p>
     </section>"""
     tools = "、".join(f'<a href="apps.html?{e(urlencode({"q": t}))}">{e(t)}</a>' for t in app["ai_tools"])
     if app.get("operator"):
