@@ -48,8 +48,8 @@ OPERATOR_NOTE = "UBUGOEの運営が作ったアプリです。"
 OG_SIZE = (1200, 630)
 OG_DEFAULT = "og/default.png"
 OG_DEFAULT_ALT = f"{SITE_NAME} — AIで作られたアプリがここに集まる。"
-# Add to home screen: the page background (app.css --silver) and the icons made by tools/make_site_icons.mjs.
-THEME_COLOR = "#C0C0BF"
+# Add to home screen: the page background (white) and the icons made by tools/make_site_icons.mjs.
+THEME_COLOR = "#FFFFFF"
 PWA_ICONS = [("icon-192.png", "192x192", "image/png", "any"), ("icon-512.png", "512x512", "image/png", "any"),
              ("icon-maskable-512.png", "512x512", "image/png", "maskable"), ("favicon.svg", "any", "image/svg+xml", "any")]
 # The service worker precaches the regular-weight pieces of the font that the shell pages need
@@ -75,6 +75,23 @@ def color(app: dict) -> str:
     if isinstance(c, str) and COLOR_RE.match(c):
         return c.upper()
     return FALLBACK_COLORS[int(hashlib.sha256(app["id"].encode()).hexdigest()[:6], 16) % len(FALLBACK_COLORS)]
+
+
+def on_white_text(hex_color: str) -> str:
+    """The colour, darkened just enough that white text on it reads (contrast 4.5:1 or more)."""
+    r, g, b = (int(hex_color[i:i + 2], 16) for i in (1, 3, 5))
+
+    def lum(cs):
+        def ch(c):
+            c /= 255
+            return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+        return 0.2126 * ch(cs[0]) + 0.7152 * ch(cs[1]) + 0.0722 * ch(cs[2])
+    for step in range(0, 101, 2):
+        k = 1 - step / 100
+        cs = (round(r * k), round(g * k), round(b * k))
+        if 1.05 / (lum(cs) + 0.05) >= 4.5:
+            return "#%02X%02X%02X" % cs
+    return "#000000"
 
 
 def genre(app: dict) -> str:
@@ -140,8 +157,13 @@ class Site:
 
 # (href, label in the top bar, label in the phone tab bar, icon). The top bar is for wide screens;
 # phones (<= 720px, app.css) get the tab bar at the bottom instead.
-NAV = [("index.html", "ホーム", "ホーム", "home"), ("index.html#shelf", "新着", "新着", "new"),
-       ("apps.html", "すべてのアプリ", "探す", "find"), ("submit.html", "アプリを掲載する", "掲載する", "add")]
+NAV = [("index.html", "ホーム", "ホーム", "home"), ("apps.html", "アプリ", "探す", "find"),
+       ("index.html#new", "新着", "新着", "new"), ("index.html#own", "自分用にする", "", ""),
+       ("submit.html", "掲載する", "掲載する", "add")]
+# The code of each operator app is sold on BOOTH (tools/lab_booth.json: app id -> item number).
+BOOTH_SHOP = "https://ubugoe.booth.pm/"
+_BOOTH_FILE = HERE.parent / "tools" / "lab_booth.json"
+BOOTH_ITEMS = json.loads(_BOOTH_FILE.read_text(encoding="utf-8")) if _BOOTH_FILE.is_file() else {}
 TAB_ICONS = {
     "home": '<path d="M4 10.4 12 4l8 6.4V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>',
     "new": '<path d="M12 3.5l2.1 5.4 5.4 2.1-5.4 2.1L12 18.5l-2.1-5.4L4.5 11l5.4-2.1z"/><path d="M18.5 16.5v4M16.5 18.5h4"/>',
@@ -158,12 +180,14 @@ def nav_href(href: str, current: str, root: str) -> str:
 def header(current: str, root: str, over: bool = False) -> str:
     links = ""
     for href, label, _, _ in NAV:
+        if href == "index.html":
+            continue  # the site's name is the way home
         on = href == current
         classes = " ".join(c for c in ("keep" if href == "submit.html" else "", "on" if on else "") if c)
         attrs = (f' class="{classes}"' if classes else "") + (' aria-current="page"' if on else "")
         links += f'<a{attrs} href="{nav_href(href, current, root)}">{label}</a>'
     return (f'<header class="nav g{" over" if over else ""}"><div class="in">'
-            f'<a class="logo" href="{root}index.html">{SITE_NAME}</a>'
+            f'<a class="logo" href="{root}index.html" aria-label="{SITE_NAME} ホーム">{SITE_NAME}</a>'
             f'<nav class="top" aria-label="メイン">{links}</nav></div></header>')
 
 
@@ -171,6 +195,8 @@ def tab_bar(current: str, root: str) -> str:
     """The phone navigation: four tabs fixed at the bottom (hidden on wide screens by app.css)."""
     tabs = ""
     for href, _, label, icon in NAV:
+        if not icon:
+            continue
         on = ' class="on" aria-current="page"' if href == current else ""
         tabs += (f'<a{on} href="{nav_href(href, current, root)}" data-tab="{icon}">'
                  f'<svg viewBox="0 0 24 24" aria-hidden="true">{TAB_ICONS[icon]}</svg><span>{label}</span></a>')
@@ -178,7 +204,7 @@ def tab_bar(current: str, root: str) -> str:
 
 
 def footer(root: str) -> str:
-    return (f'<footer class="g"><div class="in"><span>{SITE_NAME}　{TAGLINE}</span>'
+    return (f'<footer class="g"><div class="in"><span>{SITE_NAME} 運営</span>'
             '<nav aria-label="サイトの情報">'
             f'<a href="{root}about.html">このサイトについて</a><a href="{root}about.html#terms">掲載規約</a>'
             f'<a href="{root}about.html#privacy">プライバシーポリシー</a><a href="{root}feed.xml">RSS</a>'
@@ -187,7 +213,8 @@ def footer(root: str) -> str:
 
 
 def page(site: Site, *, path: str, title: str, desc: str, body: str, css: tuple = (), js: tuple = (),
-         current: str = "", over: bool = False, og_type: str = "website", root: str = "", app: dict | None = None) -> str:
+         current: str = "", over: bool = False, og_type: str = "website", root: str = "", app: dict | None = None,
+         body_class: str = "") -> str:
     """One complete HTML page. `root` is "/" for 404.html, which is served at any path.
     `app` picks the share image for an app page (falls back to the site's default image)."""
     meta = ""
@@ -227,7 +254,7 @@ def page(site: Site, *, path: str, title: str, desc: str, body: str, css: tuple 
         '<meta name="apple-mobile-web-app-capable" content="yes">\n'
         f'<link rel="alternate" type="application/rss+xml" title="{SITE_NAME}の新着" href="{root}feed.xml">\n'
         + styles
-        + "</head><body>\n"
+        + (f'</head><body class="{body_class}">\n' if body_class else "</head><body>\n")
         + header(current, root, over) + "\n" + body + "\n" + footer(root) + "\n" + tab_bar(current, root) + "\n"
         + scripts
         + "</body></html>\n"
@@ -273,73 +300,74 @@ def empty_state(text: str) -> str:
 # ---------- pages ----------
 
 def home(site: Site, live: list[dict]) -> str:
-    latest = live[0]["launch_date"] if live else ""
+    # the band of apps: every live app, twice over so home.js can loop it without a seam (the copy is hidden from screen readers)
+    def belt_item(a: dict, copy: bool) -> str:
+        hide = ' aria-hidden="true" tabindex="-1"' if copy else ""
+        return (f'<li><a class="c-{a["id"]}" href="app-{a["id"]}.html"{hide} draggable="false">{tile(site, a, "icon")}'
+                f'<span class="nm">{e(a["name"])}</span></a></li>')
+    belt = "".join(belt_item(a, False) for a in live) + "".join(belt_item(a, True) for a in live)
+    band = (f'<section class="band" aria-label="アプリの一覧（横に流れます。スワイプでも動かせます）">'
+            f'<div class="track" id="track"><ul class="belt">{belt}</ul></div></section>') if live else ""
+
+    def card(a: dict) -> str:
+        own = (f'<a class="btn-o" href="app-{a["id"]}.html#own">自分用にする</a>' if a["id"] in BOOTH_ITEMS else "")
+        return (f'<li><div class="card c-{a["id"]}"><div class="card-t">{tile(site, a, "mini")}'
+                f'<div><h3><a href="app-{a["id"]}.html">{e(a["name"])}</a></h3><p>{e(a["tagline"])}</p></div></div>'
+                f'<div class="card-b"><a class="btn" href="{e(a["url"])}" rel="noopener noreferrer nofollow ugc" target="_blank">'
+                f'{"無料で試す" if a.get("operator") else open_label(a).removesuffix(" ↗")}</a>{own}</div></div></li>')
     if live:
-        panels = "".join(
-            f'<a class="panel glass c-{a["id"]}" href="app-{a["id"]}.html">'
-            f'<div class="p-top"><span class="cap">{i:02d}</span>'
-            f'<time class="p-date" datetime="{a["launch_date"]}">{dotted(a["launch_date"])}</time>'
-            f'<h3 class="p-name">{e(a["name"])}</h3>'
-            + (f'<span class="p-badges">{badges(a)}</span>' if badges(a) else "")
-            + f'</div><div class="p-vis">{tile(site, a, "icon")}</div>'
-            f'<div><p class="p-line">{e(a["tagline"])}</p>'
-            f'<div class="p-spec"><span>{e(platform(a))}</span><span>{e(genre(a))}</span></div></div></a>'
-            for i, a in enumerate(live[:RAIL_SIZE], 1)
-        )
-        shelf_body = (
-            f'<div class="rail" id="rail" tabindex="0" aria-label="新着のアプリ（横にスクロールできます）">{panels}</div>'
-            '<div class="g"><div class="in"><div class="progress" aria-hidden="true"><i id="prog"></i></div>'
-            f'<div class="more"><a class="link" href="apps.html">すべてのアプリを見る（{len(live)}件）</a></div></div></div>'
-        )
-        shelf_cap = f'<p class="cap">最新の掲載　{dotted(latest)}</p>'
-        stats = (f'<span>掲載 <b>{len(live)}</b>件</span>'
-                 f'<span>最新の掲載 <b class="glow">{dotted(latest)}</b></span><span>掲載料 <b>無料</b></span>')
+        news = (f'<ul class="cards">{"".join(card(a) for a in live[:6])}</ul>'
+                f'<div class="new-more"><a class="link" href="apps.html">すべてのアプリを見る（{len(live)}件）</a></div>')
     else:
-        shelf_body = ('<div class="g"><div class="in">'
-                      + empty_state("まだアプリが掲載されていません。最初のアプリを掲載してみませんか。")
-                      + "</div></div>")
-        shelf_cap = ""
-        stats = '<span>掲載料 <b>無料</b></span>'
+        news = empty_state("まだアプリが掲載されていません。最初のアプリを掲載してみませんか。")
 
-    body = f"""<section class="hero" aria-label="トップ">
-  <canvas id="net" aria-hidden="true"></canvas>
-  <div class="hero-in g">
-    <div class="in"></div>
-    <div class="in"><div class="copy">
-      <h1><span>AIで作られたアプリが</span><span>ここに集まる。</span></h1>
-      <p>あなたが最初のユーザーに。<br>まだ誰も知らないアプリがここにある。</p>
-      <div class="acts"><a class="btn" href="submit.html">アプリを掲載する<i>無料</i></a><a class="link" href="#shelf">新着を見る</a></div>
-    </div></div>
-    <div class="in foot cap">{stats}</div>
+    body = f"""<section class="hero g" aria-label="トップ">
+  <div class="in">
+    <h1 class="word">{SITE_NAME}</h1>
+    <div class="row">
+      <p class="lede"><span>試して、気に入ったら、</span><span>あなたのものに。</span></p>
+      <div class="hero-r">
+        <p>AI で作られたアプリが集まる場所。どれも登録なし・無料で使えます。気に入ったアプリは、中身を買って、自分のアプリとして公開することもできます。</p>
+        <div class="acts"><a class="btn" href="apps.html">アプリを探す</a><a class="btn-o" href="#own">しくみを見る</a></div>
+      </div>
+    </div>
   </div>
 </section>
 
-<section class="can g" aria-label="できること">
-  <div class="in">
-    <article class="cell glass"><p class="cap">作った人へ</p><h2>作ったアプリを知ってもらう</h2><p>申請フォームに5分ほど記入するだけ。公開日にトップページで紹介され、アプリごとの紹介ページはずっと残ります。</p></article>
-    <article class="cell glass"><p class="cap">使う人へ</p><h2>新しいアプリに出会う</h2><p>iPhone・Android・Webの新しいアプリが並びます。登録やログインは不要です。</p></article>
-    <article class="cell glass"><p class="cap">安全</p><h2>安心して試せる</h2><p>紹介するアプリのリンク先は、App Store・Google Play・公式サイトだけ。怪しいファイルを直接ダウンロードさせることはありません。</p></article>
-  </div>
-</section>
+{band}
 
-<section class="shelf" id="shelf" aria-labelledby="shelf-h">
-  <div class="g"><div class="in head">{shelf_cap}<h2 id="shelf-h">新着</h2></div></div>
-  {shelf_body}
-</section>
-
-<section class="flow g" id="flow" aria-labelledby="flow-h">
-  <div class="in">
-    <div class="head"><p class="cap">掲載は無料</p><h2 id="flow-h">掲載までの3ステップ</h2></div>
-    <ol class="steps">
-      <li class="glass"><span class="cap">01</span><b>申請フォームに記入</b><span>アプリ名、一言説明、リンク、使ったAIを入力します（5分ほど）</span></li>
-      <li class="glass"><span class="cap">02</span><b>チェックと確認</b><span>リンクの安全を自動でチェックし、運営が内容を確認します（1〜2日）</span></li>
-      <li class="glass"><span class="cap">03</span><b>公開</b><span>公開日に、トップページの「新着」に並びます</span></li>
+<section class="sec g" id="own" aria-labelledby="own-h">
+  <div class="in row split">
+    <h2 class="big" id="own-h" aria-label="自分用にする"><span>Try.</span><span>Make it</span><span>yours.</span></h2>
+    <ol class="three">
+      <li><h3>まずは無料で使う</h3><p>登録なしで、ブラウザですぐ使えます。入力した内容は、あなたの端末の中だけに残ります。</p></li>
+      <li><h3>気に入ったら、中身を買う</h3><p>アプリのプログラム一式が手に入ります。1つ300円から。</p></li>
+      <li><h3>自分のアプリとして公開</h3><p>付属の手順どおりに進めれば公開できます。見た目や項目は、AI に頼めば変えられます。</p></li>
     </ol>
+  </div>
+</section>
+
+<section class="g" id="new" aria-labelledby="new-h">
+  <div class="in">
+    <div class="new-h"><h2 id="new-h">新着</h2></div>
+    {news}
+  </div>
+</section>
+
+<section class="sec g prices" aria-labelledby="price-h">
+  <div class="in row split">
+    <h2 class="big" id="price-h" aria-label="料金"><span>Price.</span></h2>
+    <ul class="three">
+      <li><p class="price">¥0</p><p>使うだけなら、すべて無料。</p></li>
+      <li><p class="price">¥300</p><p>1つのアプリの中身（プログラム一式）。改造の手順書つき。</p></li>
+      <li><p class="price">¥6,980</p><p>運営の100個のアプリの中身をまとめて。</p></li>
+    </ul>
+    <div class="more"><a class="link" href="{BOOTH_SHOP}" rel="noopener" target="_blank">BOOTH のお店を見る</a></div>
   </div>
 </section>"""
     return page(site, path="index.html", title=f"{SITE_NAME} | {TAGLINE}",
-                desc="AIを使って作られたアプリやWebサービスが集まるサイトです。まだ誰も知らない新しいアプリを試せます。掲載は無料です。",
-                body=body, js=("three.min.js", "data.js", "home.js"), current="index.html", over=True)
+                desc="AIで作られたアプリが集まる場所。どれも登録なし・無料で使えます。気に入ったアプリは、中身を買って自分のアプリとして公開することもできます。",
+                body=body, css=("home.css",), js=("data.js", "home.js"), current="index.html", body_class="home")
 
 
 def apps_page(site: Site, live: list[dict]) -> str:
@@ -383,11 +411,22 @@ def detail(site: Site, app: dict, live: list[dict]) -> str:
     g = genre(app)
     g_link = "apps.html?" + urlencode({"g": g})
     host = urlsplit(app["url"]).hostname or ""
-    share = "https://x.com/intent/post?" + urlencode({"text": f"{app['name']} — {app['tagline']}",
-                                                      "url": site.abs_url(f"app-{aid}.html")})
+    page_url = site.abs_url(f"app-{aid}.html")
+    share = "https://x.com/intent/post?" + urlencode({"text": f"{app['name']} — {app['tagline']}", "url": page_url})
+    line = "https://social-plugins.line.me/lineit/share?" + urlencode({"url": page_url})
+    booth = BOOTH_ITEMS.get(aid)
+    own = ""
+    if booth:
+        own = f"""<section class="d-own glass" id="own" aria-labelledby="own-h">
+      <div><h2 id="own-h">このアプリを、自分用にする</h2>
+        <p>気に入ったら、このアプリの中身（プログラム一式）を買って、自分のアプリとして公開できます。改造の手順書つきで、見た目や項目は AI に頼めば変えられます。</p></div>
+      <div class="d-own-r"><p class="d-price">¥300</p>
+        <a class="btn" href="https://ubugoe.booth.pm/items/{e(str(booth))}" rel="noopener" target="_blank">BOOTH で手に入れる</a>
+        <a class="link" href="{BOOTH_SHOP}" rel="noopener" target="_blank">100個まとめて ¥6,980</a></div>
+    </section>"""
     tools = "、".join(f'<a href="apps.html?{e(urlencode({"q": t}))}">{e(t)}</a>' for t in app["ai_tools"])
     if app.get("operator"):
-        share_text = "<b>気に入ったら、シェアしてください</b>紹介ページをXで広められます。"
+        share_text = "<b>気に入ったら、だれかに送ってください</b>紹介ページを LINE や X で送れます。"
     else:
         share_text = "<b>このアプリの開発者の方へ</b>紹介ページをシェアすると、最初のユーザーに届きやすくなります。"
 
@@ -415,11 +454,13 @@ def detail(site: Site, app: dict, live: list[dict]) -> str:
         <p class="d-tag">{e(app["tagline"])}</p>
         {f'<p class="d-op">{OPERATOR_NOTE}</p>' if app.get("operator") else ""}
         <div class="d-acts">
-          <a class="btn" href="{e(app["url"])}" rel="noopener noreferrer nofollow ugc" target="_blank">{open_label(app)}</a>
+          <a class="btn" href="{e(app["url"])}" rel="noopener noreferrer nofollow ugc" target="_blank">{"無料で試す ↗" if app.get("operator") else open_label(app)}</a>{'<a class="btn-o" href="#own">自分用にする</a>' if booth else ""}
           <span class="d-note">別のサイト（{e(host)}）が新しいタブで開きます。</span>
         </div>
       </div>
     </section>
+
+    {own}
 
     <div class="d-cols">
       <section class="d-about" aria-labelledby="about-h">
@@ -427,7 +468,7 @@ def detail(site: Site, app: dict, live: list[dict]) -> str:
         <p>{e(app["description"])}</p>
         <div class="d-share glass">
           <p>{share_text}</p>
-          <a class="link" href="{e(share)}" target="_blank" rel="noopener noreferrer">Xでシェア</a>
+          <span class="acts"><a class="btn-o" href="{e(line)}" target="_blank" rel="noopener noreferrer">LINE で送る</a><a class="btn-o" href="{e(share)}" target="_blank" rel="noopener noreferrer">X で送る</a></span>
         </div>
       </section>
       <aside class="d-spec glass" aria-labelledby="spec-h">
@@ -762,7 +803,7 @@ def build(today: date, site_url: str | None = None, *, production: bool = False,
     site = Site(out, site_url or DEV_SITE_URL, submit_url or DEV_SUBMIT_URL, contact_url or DEV_CONTACT_URL, icons_dir)
     (out / "colors.css").write_text(
         "/* Generated by site/build.py: each app's tile colour. */\n"
-        + "".join(f".c-{a['id']}{{--c:{color(a)}}}\n" for a in live), encoding="utf-8")
+        + "".join(f".c-{a['id']}{{--c:{color(a)};--cd:{on_white_text(color(a))}}}\n" for a in live), encoding="utf-8")
     (out / "data.js").write_text(script_data(site, live), encoding="utf-8")
 
     pages = {
