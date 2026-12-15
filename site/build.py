@@ -327,7 +327,12 @@ def home(site: Site, live: list[dict]) -> str:
     <div class="row">
       <p class="lede"><span>試して、気に入ったら、</span><span>あなたのものに。</span></p>
       <div class="hero-r">
-        <p>AI で作られたアプリが集まる場所。どれも登録なし・無料で使えます。気に入ったアプリは、中身を買って、自分のアプリとして公開することもできます。</p>
+        <p class="hero-lead">AI で作られたアプリが集まる場所です。ここでできることは3つ。</p>
+        <ul class="can">
+          <li><b>無料で使う</b><span>登録なしで、開いてすぐ使えます</span></li>
+          <li><b>自分のものにする</b><span>気に入ったアプリの中身を手に入れて、自分の名前で公開できます</span></li>
+          <li><b>作ったアプリを載せる</b><span>AI で作ったアプリを、無料で紹介できます</span></li>
+        </ul>
         <div class="acts"><a class="btn" href="apps.html">アプリを探す</a><a class="btn-o" href="#own">しくみを見る</a></div>
       </div>
     </div>
@@ -340,9 +345,9 @@ def home(site: Site, live: list[dict]) -> str:
   <div class="in row split">
     <h2 class="big" id="own-h" aria-label="自分用にする"><span>Try.</span><span>Make it</span><span>yours.</span></h2>
     <ol class="three">
-      <li><h3>まずは無料で使う</h3><p>登録なしで、ブラウザですぐ使えます。入力した内容は、あなたの端末の中だけに残ります。</p></li>
-      <li><h3>気に入ったら、中身を買う</h3><p>アプリのプログラム一式が手に入ります。1つ300円から。</p></li>
-      <li><h3>自分のアプリとして公開</h3><p>付属の手順どおりに進めれば公開できます。見た目や項目は、AI に頼めば変えられます。</p></li>
+      <li><h3>すぐに使える</h3><p>登録もログインもいりません。開いたその場で使えて、入力した内容はあなたの端末に残ります。</p></li>
+      <li><h3>自分のものにできる</h3><p>気に入ったアプリは、中身（プログラム一式）を1つ300円から手に入れられます。</p></li>
+      <li><h3>自分の名前で公開</h3><p>付属の手順で、そのまま公開できます。色や項目は AI に頼んで変えられます。</p></li>
     </ol>
   </div>
 </section>
