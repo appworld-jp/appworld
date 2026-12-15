@@ -327,7 +327,7 @@ def home(site: Site, live: list[dict]) -> str:
     <div class="row">
       <p class="lede"><span>試して、気に入ったら、</span><span>あなたのものに。</span></p>
       <div class="hero-r">
-        <p class="hero-lead">AI で作られたアプリが集まる場所です。ここでできることは3つ。</p>
+        <p class="hero-lead"><span>AI で作られたアプリが集まる場所です。</span><span>ここでできることは3つ。</span></p>
         <ul class="can">
           <li><b>無料で使う</b><span>登録なしで、開いてすぐ使えます</span></li>
           <li><b>自分のものにする</b><span>気に入ったアプリの中身を手に入れて、自分の名前で公開できます</span></li>
@@ -343,7 +343,7 @@ def home(site: Site, live: list[dict]) -> str:
 
 <section class="sec g" id="own" aria-labelledby="own-h">
   <div class="in row split">
-    <h2 class="big" id="own-h" aria-label="自分用にする"><span>Try.</span><span>Make it</span><span>yours.</span></h2>
+    <h2 class="big" id="own-h" aria-label="自分用にする"><span>Try.</span> <span>Make it yours.</span></h2>
     <ol class="three">
       <li><h3>すぐに使える</h3><p>登録もログインもいりません。開いたその場で使えて、入力した内容はあなたの端末に残ります。</p></li>
       <li><h3>自分のものにできる</h3><p>気に入ったアプリは、中身（プログラム一式）を1つ300円から手に入れられます。</p></li>

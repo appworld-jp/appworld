@@ -3,7 +3,7 @@
 @font-face{font-family:"Archivo Wide";font-style:normal;font-display:swap;font-weight:100 900;font-stretch:62% 125%;
   src:url(fonts/archivo-latin-wdth.woff2) format("woff2-variations");unicode-range:U+0000-00FF,U+2018-201F,U+2026,U+20AC,U+2122}
 :root{
-  --ink:#1A1A1A; --ink-2:#2E2E30; --mute:#5C5C60; --line:#E3E3E6; --tint:#F2F2F3; --accent:#1A1A1A;
+  --ink:#1A1A1A; --ink-2:#2E2E30; --mute:#46464A; --line:#E3E3E6; --tint:#F2F2F3; --accent:#1A1A1A;
   /* older names, still used by the other pages' styles */
   --char:var(--ink); --graphite:var(--ink-2); --hair:rgba(26,26,26,.14); --amber:var(--ink); --silver:#FFFFFF;
   --f:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
@@ -12,14 +12,14 @@
 }
 *{box-sizing:border-box}
 html{min-height:100%;background:#FFFFFF;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;color:var(--ink);font-family:var(--f);font-weight:500;font-size:17px;line-height:1.8;font-feature-settings:"palt" 1;font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;color:var(--ink);font-family:var(--f);font-weight:500;font-size:18px;line-height:1.8;font-feature-settings:"palt" 1;font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-font-smoothing:antialiased}
 .g{padding-left:max(40px,env(safe-area-inset-left,0px));padding-right:max(40px,env(safe-area-inset-right,0px))}
 @media (max-width:720px){.g{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}}
 .in{max-width:1360px;margin:0 auto}
 a{color:inherit}
 h1,h2,h3{margin:0;text-wrap:balance}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.cap{font-size:15px;font-weight:500;color:var(--mute)}
+.cap{font-size:16px;font-weight:500;color:var(--mute)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* nav: the name is the way home; three links; 掲載する as an outlined button */
@@ -27,7 +27,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .nav .in{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:80px}
 .logo{font-family:var(--d);font-stretch:125%;font-weight:900;font-size:22px;letter-spacing:-.02em;text-decoration:none}
 .nav nav{display:flex;gap:8px 32px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-.nav nav a{font-size:16px;font-weight:700;text-decoration:none;color:var(--ink);padding-block:6px}
+.nav nav a{font-size:17px;font-weight:700;text-decoration:none;color:var(--ink);padding-block:6px}
 .nav nav a:hover{text-decoration:underline;text-underline-offset:6px}
 .nav nav a.on{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px}
 .nav nav a.keep{min-height:44px;display:inline-flex;align-items:center;padding:0 20px;border:2px solid var(--ink);border-radius:999px}
@@ -54,10 +54,10 @@ h1,h2,h3{margin:0;text-wrap:balance}
   display:flex;gap:10px;align-items:center;background:#FFFFFF;border:1px solid var(--line);box-shadow:0 16px 30px -18px rgba(0,0,0,.45);
   opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .3s,transform .3s}
 .a2hs.show{opacity:1;transform:none;pointer-events:auto}
-.a2hs-t{margin:0;display:grid;font-size:14px;line-height:1.55;color:var(--ink-2);flex:1;min-width:0}
-.a2hs-t b{font-size:15px;font-weight:700;color:var(--ink)}
+.a2hs-t{margin:0;display:grid;font-size:16px;line-height:1.55;color:var(--ink-2);flex:1;min-width:0}
+.a2hs-t b{font-size:17px;font-weight:700;color:var(--ink)}
 .a2hs-acts{display:flex;gap:6px;flex:none}
-.a2hs button{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:0 14px;border-radius:999px;cursor:pointer}
+.a2hs button{font:inherit;font-size:16px;font-weight:700;min-height:44px;padding:0 14px;border-radius:999px;cursor:pointer}
 .a2hs-add{background:var(--ink);color:#FFFFFF;border:0}
 .a2hs-x{background:transparent;color:var(--ink);border:2px solid var(--ink)}
 .a2hs [hidden]{display:none}
@@ -71,7 +71,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .btn i{font-style:normal;font-weight:500;opacity:.75}
 .btn-o{background:transparent;color:var(--ink)}
 .btn-o:hover{background:var(--ink);color:#FFFFFF}
-.link{font-size:17px;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;background:none;border:0;padding:0;font-family:inherit;color:var(--ink);cursor:pointer}
+.link{font-size:18px;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;background:none;border:0;padding:0;font-family:inherit;color:var(--ink);cursor:pointer}
 .link:hover{text-decoration-thickness:3px}
 
 /* cards (the class keeps its old name) */
@@ -85,13 +85,13 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .icon b,.mini b{font-weight:700;color:#FFFFFF}
 .icon b{font-size:44px}
 .icon.pic img,.mini.pic img{display:block;width:100%;height:100%}
-.op{display:inline-block;font-size:13px;font-weight:700;color:var(--ink);border:1.5px solid var(--ink);border-radius:999px;padding:0 10px;line-height:1.7;vertical-align:middle}
-.beta{display:inline-block;font-size:13px;font-weight:700;color:#1F5E57;border:1.5px solid #1F5E57;border-radius:999px;padding:0 10px;margin-left:6px;vertical-align:middle;line-height:1.7}
-.d-main h1 .beta,.d-main h1 .op{font-size:14px;margin-left:12px}
+.op{display:inline-block;font-size:15px;font-weight:700;color:var(--ink);border:1.5px solid var(--ink);border-radius:999px;padding:0 10px;line-height:1.7;vertical-align:middle}
+.beta{display:inline-block;font-size:15px;font-weight:700;color:#1F5E57;border:1.5px solid #1F5E57;border-radius:999px;padding:0 10px;margin-left:6px;vertical-align:middle;line-height:1.7}
+.d-main h1 .beta,.d-main h1 .op{font-size:15px;margin-left:12px}
 
 /* footer */
 footer{margin-top:96px;background:var(--ink);color:#FFFFFF}
-footer .in{padding-block:32px 40px;display:flex;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;font-size:15px}
+footer .in{padding-block:32px 40px;display:flex;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;font-size:16px}
 footer nav{display:flex;gap:8px 24px;flex-wrap:wrap}
 footer a{text-decoration:none;color:#FFFFFF}
 footer a:hover{text-decoration:underline}
@@ -110,5 +110,10 @@ input,select,textarea{max-width:100%}
 @media (max-width:860px){.steps{grid-template-columns:minmax(0,1fr)}}
 .steps li{border:0;border-top:6px solid var(--ink);border-radius:0;padding:24px 0 0;display:grid;gap:8px;align-content:start;background:none}
 .steps b{font-size:22px;font-weight:700;line-height:1.4}
-.steps span{color:var(--ink-2);font-size:17px;line-height:1.8}
+.steps span{color:var(--ink);font-size:18px;line-height:1.8}
 .steps .cap{font-family:var(--d);font-stretch:125%;font-weight:900;font-size:20px;color:var(--ink)}
+
+/* Japanese breaks between phrases, not inside words; no single orphan character on the last line */
+p,li,dd,dt,h1,h2,h3,b,span,a{word-break:auto-phrase;line-break:strict}
+p,li,dd{text-wrap:pretty}
+h1,h2,h3{text-wrap:balance}

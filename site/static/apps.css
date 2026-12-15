@@ -13,12 +13,12 @@
 .filters{display:grid;gap:16px}
 .filters fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px 16px;align-items:start}
 @media (max-width:620px){.filters fieldset{grid-template-columns:minmax(0,1fr)}}
-.filters legend{padding:8px 0 0;float:left;font-size:15px;font-weight:700;color:var(--ink-2)}
+.filters legend{padding:8px 0 0;float:left;font-size:16px;font-weight:700;color:var(--ink-2)}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{font:inherit;font-size:15px;font-weight:700;border:2px solid var(--line);background:#FFFFFF;border-radius:999px;min-height:40px;padding:0 16px;color:var(--ink);cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.chip{font:inherit;font-size:16px;font-weight:700;border:2px solid var(--line);background:#FFFFFF;border-radius:999px;min-height:40px;padding:0 16px;color:var(--ink);cursor:pointer;display:inline-flex;gap:8px;align-items:center}
 .chip:hover{border-color:var(--ink)}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#FFFFFF}
-.chip small{font-size:13px;font-weight:500;opacity:.75}
+.chip small{font-size:16px;font-weight:500;opacity:.75}
 
 .bar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:16px}
 .count{margin:0;font-size:16px;color:var(--ink-2)}
@@ -38,8 +38,8 @@
 .it h2,.it h3{font-size:19px;font-weight:700;line-height:1.4;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .it p{margin:0;font-size:16px;color:var(--ink-2);line-height:1.6}
 .it .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.it .meta span{font-size:13px;font-weight:700;border:1.5px solid var(--line);border-radius:999px;padding:0 10px}
-.it .date{font-size:14px;color:var(--mute)}
+.it .meta span{font-size:16px;font-weight:700;border:1.5px solid var(--line);border-radius:999px;padding:0 10px}
+.it .date{font-size:16px;color:var(--mute)}
 .it mark{background:#FFE58A;color:inherit;border-radius:3px;padding:0 1px}
 .none[hidden]{display:none}
 button.link{font-size:17px}
