@@ -28,6 +28,7 @@ AIで作られたアプリが集まるサイトです。https://ubugoe.jp
 | `site/static/` | CSS、JavaScript、フォント（`dist/` にそのままコピー） |
 | `automation/intake.py` | 申請フォームの内容を掲載ファイルにする |
 | `automation/x_daily_post.py` | 毎朝の X 投稿 |
+| `automation/ig_reel.py` | 夜の「今日のアプリ」を Instagram にリールとストーリーで出す（daily-post.yml の夜の回のあと。シークレット `IG_USER_ID`・`IG_ACCESS_TOKEN` が入るまでは何もしない） |
 | `.github/` | 申請フォームと自動化のワークフロー |
 | `lab/` | UBUGOE Lab（運営が作ったアプリ。別の Pages プロジェクト） |
 | `tools/make_pwa.mjs` | Lab のアプリをホーム画面に追加でき、オフラインでも使えるようにする |
