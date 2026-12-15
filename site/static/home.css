@@ -5,17 +5,16 @@
 /* hero */
 .hero{padding-block:32px 96px}
 .word{font-family:var(--d);font-stretch:125%;font-weight:900;font-size:clamp(40px,15.5vw,228px);line-height:.8;letter-spacing:-.04em;margin:0 0 0 -.04em;color:var(--ink)}
-.hero .row{margin-top:64px;align-items:start}
-.lede{grid-column:1/7;margin:0;font-size:clamp(32px,4vw,56px);line-height:1.2;font-weight:700;letter-spacing:-.01em}
+.hero .row{margin-top:64px;align-items:end}
+.lede{grid-column:1/8;margin:0;font-size:clamp(32px,4vw,56px);line-height:1.2;font-weight:700;letter-spacing:-.01em}
 .lede span{display:inline-block}
-.hero-r{grid-column:8/13;display:grid;gap:24px}
+.hero-r{grid-column:8/13;display:grid;gap:32px}
 .hero-lead{margin:0;display:grid;font-size:22px;line-height:1.7;font-weight:700;color:var(--ink)}
-.can{list-style:none;margin:0;padding:0;display:grid;border-top:2px solid var(--ink)}
-.can li{display:grid;gap:4px;padding:20px 0;border-bottom:1px solid var(--line)}
-.can b{font-size:22px;font-weight:700;line-height:1.5;color:var(--ink)}
+.hero .can{list-style:none;margin:72px 0 0;padding:0;row-gap:32px;align-items:stretch}
+.can li{grid-column:span 4;display:grid;align-content:start;gap:8px;padding-top:20px;border-top:2px solid var(--ink)}
+.can b{font-size:24px;font-weight:700;line-height:1.4;color:var(--ink)}
 .can span{font-size:19px;line-height:1.7;color:var(--ink)}
-.hero-r .acts{margin-top:8px}
-@media (max-width:900px){.lede,.hero-r{grid-column:1/-1}.hero-r{margin-top:32px}}
+@media (max-width:900px){.lede,.hero-r{grid-column:1/-1}.hero-r{margin-top:32px}.can li{grid-column:1/-1}.hero .can{margin-top:56px}}
 
 /* the band of apps: scrolls by itself, by swipe, by drag; a tap opens the app's page */
 .band{background:var(--tint);border-block:2px solid var(--ink);padding-block:40px}
