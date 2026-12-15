@@ -141,9 +141,9 @@ class BuildTest(unittest.TestCase):
                        '<link rel="canonical" href="https://ubugoe.jp/app-kondate">',
                        '<meta property="og:title"', '<meta property="og:description"', '<meta property="og:url"',
                        '<meta property="og:type"', '<meta property="og:site_name" content="UBUGOE">',
-                       'href="https://lab.ubugoe.jp/kondate/"', "アプリを開く ↗",
+                       'href="https://lab.ubugoe.jp/kondate/"', "無料で試す ↗", 'href="https://ubugoe.booth.pm/items/',
                        "UBUGOEの運営が作ったアプリです。", ">運営<", 'class="d-more"', 'class="d-pager"',
-                       "https://x.com/intent/post?", "icons/kondate.svg?v="]:
+                       "https://x.com/intent/post?", "https://social-plugins.line.me/lineit/share?", "icons/kondate.svg?v="]:
             self.assertIn(needle, text)
 
     def test_feed_sitemap_and_robots(self):

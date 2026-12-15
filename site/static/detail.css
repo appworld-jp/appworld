@@ -1,45 +1,49 @@
-/* App page: one glass hero with the app's icon in a small orbit, then about / details, then related apps. */
-.detail{display:grid;gap:22px;padding-block:28px 0}
-.crumb{display:flex;gap:10px;align-items:center}
-.crumb a{text-decoration:none}
-.crumb a:hover{color:var(--char)}
+/* App page: a hero with the app's icon, the "make it yours" block for apps whose code is sold, about / details, related apps.
+   Spacing on the 8px scale; one column of 1360px like the home page. */
+.detail{display:grid;gap:48px;padding-block:32px 0}
+.crumb{display:flex;gap:12px;align-items:center;font-size:16px}
+.crumb a{text-decoration:none;font-weight:700;color:var(--ink)}
+.crumb a:hover{text-decoration:underline}
 
-.d-hero{border-radius:28px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px 40px;align-items:center;padding:clamp(22px,4vw,44px)}
-@media (max-width:820px){.d-hero{grid-template-columns:minmax(0,1fr)}}
-.d-vis{position:relative;display:grid;place-items:center;aspect-ratio:1;max-width:100%;max-height:360px;perspective:900px}
-.orbit{position:absolute;inset:6%;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 0 0 1px rgba(38,39,40,.06);
-  background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 22%,transparent),transparent 70%)}
-.orbit::before,.orbit::after{content:"";position:absolute;border-radius:50%}
-.orbit::before{inset:14%;box-shadow:inset 0 0 0 1px rgba(38,39,40,.08)}
-.orbit::after{width:9px;height:9px;left:50%;top:-4.5px;margin-left:-4.5px;background:var(--amber);box-shadow:0 0 12px 3px rgba(233,162,59,.6);transform-origin:4.5px calc(4.5px + var(--r,150px));animation:orbit 14s linear infinite}
-@keyframes orbit{to{transform:rotate(360deg)}}
-.icon.big{width:min(46%,170px)}
-.icon.big b{font-size:clamp(48px,6vw,76px)}
-.d-main{display:grid;gap:14px;align-content:center}
-.d-main h1{font-size:clamp(32px,4.4vw,52px);font-weight:500;line-height:1.25;letter-spacing:.01em}
-.d-tag{margin:0;font-size:clamp(15px,1.6vw,18px);color:var(--graphite);line-height:1.7}
-.d-acts{display:flex;gap:14px 18px;align-items:center;flex-wrap:wrap;margin-top:6px}
-.d-note{font-size:12px;color:var(--graphite)}
-.d-op{margin:0;font-size:13px;color:#6E4510}
+.d-hero{border:0;border-bottom:2px solid var(--ink);border-radius:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:32px;align-items:center;padding:0 0 64px}
+.d-vis{grid-column:1/4;display:grid;place-items:start}
+.d-main{grid-column:4/13;display:grid;gap:16px;align-content:center}
+@media (max-width:820px){.d-vis,.d-main{grid-column:1/-1}}
+.orbit{display:none}
+.icon.big{width:min(100%,200px);border-radius:24%}
+.icon.big b{font-size:clamp(48px,6vw,80px)}
+.d-main h1{font-size:clamp(36px,5vw,64px);font-weight:700;line-height:1.15;letter-spacing:-.01em}
+.d-tag{margin:0;font-size:clamp(18px,1.8vw,22px);color:var(--ink-2);line-height:1.6}
+.d-acts{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.d-note{flex-basis:100%;font-size:16px;color:var(--mute)}
+.d-op{margin:0;font-size:16px;color:var(--mute)}
 
-.d-cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:start}
-@media (max-width:820px){.d-cols{grid-template-columns:minmax(0,1fr)}}
-.d-about{display:grid;gap:14px;padding:6px 4px}
-.d-about>p{margin:0;font-size:15.5px;line-height:2;max-width:38em;white-space:pre-line}
-.d-share{border-radius:18px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.d-share p{font-size:13px;color:var(--graphite);line-height:1.7}
-.d-share b{display:block;color:var(--char);font-weight:500}
-.d-spec{border-radius:20px;padding:20px 22px;display:grid;gap:12px}
+.d-own{border:0;border-radius:24px;background:var(--tint);padding:40px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;align-items:center}
+@media (max-width:820px){.d-own{grid-template-columns:minmax(0,1fr)}}
+.d-own h2{font-size:28px;font-weight:700;line-height:1.3}
+.d-own p{margin:16px 0 0;font-size:17px;line-height:1.8;color:var(--ink-2)}
+.d-own-r{display:grid;gap:16px;justify-items:start}
+.d-own .d-price{margin:0;font-family:var(--d);font-stretch:125%;font-weight:900;font-size:56px;line-height:1;letter-spacing:-.03em;color:var(--ink)}
+
+.d-cols{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:32px;align-items:start}
+.d-about{grid-column:1/8;display:grid;gap:24px}
+.d-spec{grid-column:9/13}
+@media (max-width:820px){.d-about,.d-spec{grid-column:1/-1}}
+.d-about h2,.d-spec h2{font-size:16px;font-weight:700;color:var(--mute)}
+.d-about>p{margin:0;font-size:17px;line-height:2;max-width:38em;white-space:pre-line}
+.d-share{border-radius:20px;padding:24px;display:grid;gap:16px}
+.d-share p{margin:0;font-size:16px;color:var(--ink-2);line-height:1.7}
+.d-share b{display:block;color:var(--ink);font-weight:700}
+.d-spec{border-radius:20px;padding:24px;display:grid;gap:16px}
 .d-spec dl{margin:0;display:grid}
-.d-spec dl div{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--hair)}
+.d-spec dl div{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .d-spec dl div:first-child{border-top:0}
-.d-spec dt{font-size:12px;color:var(--graphite);letter-spacing:.06em}
-.d-spec dd{margin:0;font-size:14px;font-weight:500}
-.d-spec dd a{text-decoration:none;border-bottom:1px solid rgba(38,39,40,.3)}
-.d-safe{margin:0;font-size:11.5px;color:var(--graphite);line-height:1.7}
+.d-spec dt{font-size:16px;color:var(--mute)}
+.d-spec dd{margin:0;font-size:16px;font-weight:700}
+.d-spec dd a{text-decoration:underline;text-underline-offset:4px}
+.d-safe{margin:0;font-size:16px;color:var(--mute);line-height:1.7}
 
-.d-more{display:grid;gap:4px;padding-top:30px}
-.d-pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--hair);padding-top:18px}
+.d-more{display:grid;gap:8px}
+.d-pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:24px}
 .d-pager a:empty{visibility:hidden}
-.d-report{margin:0;font-size:12px;color:var(--graphite)}
-@media (prefers-reduced-motion:reduce){.orbit::after{animation:none}}
+.d-report{margin:0;font-size:16px;color:var(--mute)}
