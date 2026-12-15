@@ -242,27 +242,31 @@ def scenes(a: dict, hook: str, shot: pathlib.Path):
     # 場面1: ひとこと＋アプリの名前（白地に黒）
     s1 = base()
     d = ImageDraw.Draw(s1)
-    for size in (104, 96, 88, 80, 72, 64):  # 言葉の途中で折らずに入る、いちばん大きい文字
+    for size in (136, 128, 120, 112, 104, 96, 88, 80, 72, 64):  # 言葉の途中で折らずに入る、いちばん大きい文字
         f = jp_font(size)
         lines = wrap(hook, f, W - 160, strict=True)
         if lines and len(lines) <= 4:
             break
     else:
         lines = wrap(hook, f, W - 160)
-    y = 560 - len(lines) * 70
+    tf = jp_font(58, bold=False)
+    tlines = wrap(a["tagline"], tf, W - 160)[:3]
+    step = round(f.size * 1.45)
+    block = len(lines) * step + 70 + 70 + 154 + 70 + len(tlines) * 86
+    # 上下の真ん中に置く（下の約 380px はリールのボタンと説明文に隠れるので、その上で真ん中）
+    y = 180 + max(0, (H - 380 - 180 - block) // 2)
     for ln in lines:
         d.text((80, y), ln, font=f, fill=INK)
-        y += round(f.size * 1.45)
-    y += 60
+        y += step
+    y += 70
     d.line((80, y, W - 80, y), fill=INK, width=6)
-    y += 60
+    y += 70
     s1.paste(ic_line, (78, y - 2), ic_line)
-    d.text((260, y + 75), a["name"], font=jp_font(64), fill=INK, anchor="lm")
-    tf = jp_font(46, bold=False)
-    ty = y + 210
-    for ln in wrap(a["tagline"], tf, W - 160)[:3]:
+    d.text((262, y + 75), a["name"], font=jp_font(76), fill=INK, anchor="lm")
+    ty = y + 224
+    for ln in tlines:
         d.text((80, ty), ln, font=tf, fill=INK)
-        ty += 70
+        ty += 86
 
     # 場面2: 画面（上は白、下は薄い灰色の台。スマホの枠の中で流れる）
     head = base()
