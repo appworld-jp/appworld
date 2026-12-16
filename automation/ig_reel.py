@@ -511,7 +511,7 @@ def publish(video: pathlib.Path, media_type: str, text: str | None = None) -> st
     v = os.environ.get("IG_GRAPH_VERSION", "v26.0").strip() or "v26.0"
     params = {"media_type": media_type, "upload_type": "resumable", "access_token": token}
     if media_type == "REELS":
-        params.update({"caption": text or "", "share_to_feed": "true", "thumb_offset": "1500"})
+        params.update({"caption": text or "", "share_to_feed": "false", "thumb_offset": "1500"})  # リールは投稿の一覧に出さない（リールのタブだけ）
     c = _req("POST", f"{GRAPH}/{v}/{ig}/media", params)
     cid = c.get("id")
     if not cid:
