@@ -78,8 +78,19 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk ffmpeg > /dev/null
-          python3 -m pip install -q pillow fonttools brotli playwright numpy pyopenjtalk-plus
+          python3 -m pip install -q pillow fonttools brotli playwright numpy
           python3 -m playwright install --with-deps chromium > /dev/null
+      - name: Install VOICEVOX (VOICEVOX ずんだもん の声)
+        if: always() && steps.ig.outputs.ready == 'yes'
+        run: |
+          mkdir -p "$HOME/voicevox" && cd "$HOME/voicevox"
+          gh_dl=https://github.com/VOICEVOX
+          curl -fsSL -O "$gh_dl/voicevox_core/releases/download/0.16.2/voicevox_core-0.16.2-cp310-abi3-manylinux_2_34_x86_64.whl"
+          python3 -m pip install -q ./voicevox_core-0.16.2-cp310-abi3-manylinux_2_34_x86_64.whl
+          curl -fsSL "$gh_dl/onnxruntime-builder/releases/download/voicevox_onnxruntime-1.17.3/voicevox_onnxruntime-linux-x64-1.17.3.tgz" | tar xz
+          curl -fsSL https://github.com/r9y9/open_jtalk/releases/download/v1.11.1/open_jtalk_dic_utf_8-1.11.tar.gz | tar xz
+          curl -fsSL -O "$gh_dl/voicevox_vvm/releases/download/0.16.2/0.vvm"
+          echo "VOICEVOX_DIR=$HOME/voicevox" >> "$GITHUB_ENV"
       - name: Post to Instagram
         if: always() && steps.ig.outputs.ready == 'yes'
         env:

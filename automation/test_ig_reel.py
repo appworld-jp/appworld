@@ -37,17 +37,11 @@ class IgReelTest(unittest.TestCase):
 
 
 
-try:
-    import pyopenjtalk
-except ImportError:  # 動画の道具を入れていない環境では飛ばす
-    pyopenjtalk = None
-
-
-@unittest.skipIf(pyopenjtalk is None, "pyopenjtalk がない")
+@unittest.skipUnless(ig_reel.has_voice(), "VOICEVOX がない（VOICEVOX_DIR がない環境では飛ばす）")
 class SoundTest(unittest.TestCase):
     def test_reading_fixes(self):
-        self.assertNotIn("トバリ", pyopenjtalk.g2p(ig_reel.spoken("いただきもの帳"), kana=True))
-        self.assertNotIn("ブツ", pyopenjtalk.g2p(ig_reel.spoken("いただき物"), kana=True))
+        self.assertNotIn("トバリ", ig_reel.reading("いただきもの帳"))
+        self.assertNotIn("ブツ", ig_reel.reading("いただき物"))
 
     def test_soundtrack_lengths(self):
         import tempfile

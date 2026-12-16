@@ -313,7 +313,12 @@ def scenes(a: dict, hook: str, shot: pathlib.Path, scroll: float = 4.2):
 # ---------- 音（声と BGM） ----------
 
 SR = 48000
-VOICE_CREDIT = "音声：HTS Voice「Mei」（名古屋工業大学, CC BY 3.0）"
+# 声は VOICEVOX のずんだもん。規約でクレジット「VOICEVOX:ずんだもん」が要る
+VOICE_CREDIT = "VOICEVOX:ずんだもん"
+SPEAKER = 3  # ずんだもん（ノーマル）
+# VOICEVOX_DIR に、onnxruntime（voicevox_onnxruntime-linux-x64-*/）、辞書（open_jtalk_dic_utf_8-*/）、0.vvm を置く
+VOICEVOX_DIR = pathlib.Path(os.environ.get("VOICEVOX_DIR", pathlib.Path.home() / "voicevox"))
+_synth = None
 
 
 def narration(a: dict, hook: str) -> list[str]:
@@ -338,11 +343,42 @@ def spoken(text: str) -> str:
     return text
 
 
+def synthesizer():
+    global _synth
+    if _synth is None:
+        from voicevox_core.blocking import Onnxruntime, OpenJtalk, Synthesizer, VoiceModelFile
+        lib = next(VOICEVOX_DIR.glob("voicevox_onnxruntime-*/lib/libvoicevox_onnxruntime.so.*"))
+        dic = next(VOICEVOX_DIR.glob("open_jtalk_dic_utf_8-*"))
+        _synth = Synthesizer(Onnxruntime.load_once(filename=str(lib)), OpenJtalk(str(dic)))
+        with VoiceModelFile.open(str(VOICEVOX_DIR / "0.vvm")) as m:
+            _synth.load_voice_model(m)
+    return _synth
+
+
+def has_voice() -> bool:
+    try:
+        import voicevox_core  # noqa: F401
+    except ImportError:
+        return False
+    return (VOICEVOX_DIR / "0.vvm").exists()
+
+
+def reading(text: str) -> str:
+    """読み上げのカナ（読み違いの確認用）"""
+    return synthesizer().create_audio_query(spoken(text), SPEAKER).kana
+
+
 def voice(text: str):
+    import io
+    import wave
     import numpy as np
-    import pyopenjtalk
-    x, sr = pyopenjtalk.tts(spoken(text), speed=1.08)
-    x = np.asarray(x, dtype=np.float32)
+    syn = synthesizer()
+    q = syn.create_audio_query(spoken(text), SPEAKER)
+    q.speed_scale = 1.1
+    q.pre_phoneme_length = q.post_phoneme_length = 0.05
+    with wave.open(io.BytesIO(syn.synthesis(q, SPEAKER))) as w:
+        sr = w.getframerate()
+        x = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(np.float32) / 32768
     if sr != SR:
         x = np.interp(np.arange(0, len(x), sr / SR), np.arange(len(x)), x).astype(np.float32)
     nz = np.nonzero(np.abs(x) > np.abs(x).max() * 0.02)[0]  # 前後の無音を切る
@@ -525,6 +561,8 @@ def main() -> None:
     if a.post and not (os.environ.get("IG_USER_ID") and os.environ.get("IG_ACCESS_TOKEN")):
         print("Instagram のシークレットがまだないので、投稿しない")
         return
+    if not has_voice():
+        sys.exit(f"VOICEVOX が見つからない（{VOICEVOX_DIR} に onnxruntime・辞書・0.vvm を置き、voicevox_core を入れる）")
     with tempfile.TemporaryDirectory() as td:
         out = pathlib.Path(a.mp4) if a.mp4 else pathlib.Path(td) / "reel.mp4"
         render(app, hook, out, pathlib.Path(td))
