@@ -52,7 +52,7 @@ ARCHIVO = ROOT / "site" / "static" / "fonts" / "archivo-latin-wdth.woff2"
 JST = timezone(timedelta(hours=9))
 GRAPH = (os.environ.get("IG_GRAPH_HOST") or "https://graph.facebook.com").rstrip("/")  # Instagram ログイン方式なら https://graph.instagram.com
 W, H, FPS = 1080, 1920, 30
-A_END, B_END, END = 3.0, 8.5, 11.0   # 場面の切り替わり（秒）
+A_END, B_END, END = 3.0, 8.5, 11.0   # 場面の切り替わり（秒）の最短。声が長ければ延ばす
 FADE = 0.35
 HASHTAGS = {
     "lifestyle": "#暮らしの工夫 #生活の知恵 #家事",
@@ -91,6 +91,7 @@ def caption(a: dict, hook: str) -> str:
         "登録なし・無料で、スマホのブラウザですぐ使えます。ホーム画面にも置けます。",
         f"アプリはプロフィールのリンク（ubugoe.jp）から「{a['name']}」で探せます。",
         "気に入ったアプリは、300円から中身を手に入れて、自分のアプリにできます。", "",
+        VOICE_CREDIT, "",
         f"{COMMON_TAGS} {HASHTAGS.get(a.get('category', ''), '')}".strip(),
     ])
 
@@ -222,7 +223,7 @@ def rounded(im: Image.Image, r: int) -> Image.Image:
 INK, TINT, LINE = (26, 26, 26), (242, 242, 243), (227, 227, 230)
 
 
-def scenes(a: dict, hook: str, shot: pathlib.Path):
+def scenes(a: dict, hook: str, shot: pathlib.Path, scroll: float = 4.2):
     """どのアプリも同じ配色（白・黒・薄い灰色。サイトと同じ）。色はアプリのアイコンと画面だけ"""
     white = (255, 255, 255)
     raw = Image.open(LAB / a["id"] / "icon-512.png").convert("RGBA")
@@ -285,7 +286,7 @@ def scenes(a: dict, hook: str, shot: pathlib.Path):
         im = head.copy()
         view = ph - 40
         travel = max(0, sc.height - view)
-        k = min(1.0, max(0.0, (t - 0.6) / 4.2))
+        k = min(1.0, max(0.0, (t - 0.6) / scroll))
         k = k * k * (3 - 2 * k)  # ゆっくり始まり、ゆっくり止まる
         off = round(travel * k)
         phone = Image.new("RGB", (pw, ph), INK)
@@ -309,27 +310,144 @@ def scenes(a: dict, hook: str, shot: pathlib.Path):
     return s1, s2, s3
 
 
+# ---------- 音（声と BGM） ----------
+
+SR = 48000
+VOICE_CREDIT = "音声：HTS Voice「Mei」（名古屋工業大学, CC BY 3.0）"
+
+
+def narration(a: dict, hook: str) -> list[str]:
+    """場面ごとに読み上げる文。画面に出ている言葉と同じことを言う"""
+    return [hook,
+            f"{a['name']}。{a['tagline']}。",
+            "登録なし、無料で、ブラウザですぐ使えます。プロフィールのリンクからどうぞ。"]
+
+
+# 読み上げで読み違える言葉（画面の文字はそのまま。声だけ直す）
+READ = {
+    "いただきもの帳": "いただきものちょう", "いつやった？帳": "いつやった？ちょう", "こんだて帖": "こんだてちょう",
+    "いただき物": "いただきもの", "飲み薬": "のみぐすり", "一行日記": "いちぎょう日記", "時刻合わせ": "じこくあわせ",
+    "一目で": "ひとめで", "並べて": "ならべて", "Conventional Commits": "コンベンショナル・コミッツ",
+    "git diff": "ギット・ディフ",
+}
+
+
+def spoken(text: str) -> str:
+    for k, v in READ.items():
+        text = text.replace(k, v)
+    return text
+
+
+def voice(text: str):
+    import numpy as np
+    import pyopenjtalk
+    x, sr = pyopenjtalk.tts(spoken(text), speed=1.08)
+    x = np.asarray(x, dtype=np.float32)
+    if sr != SR:
+        x = np.interp(np.arange(0, len(x), sr / SR), np.arange(len(x)), x).astype(np.float32)
+    nz = np.nonzero(np.abs(x) > np.abs(x).max() * 0.02)[0]  # 前後の無音を切る
+    if len(nz):
+        x = x[nz[0]:nz[-1] + 1]
+    return x * (0.85 / max(float(np.abs(x).max()), 1e-6))
+
+
+def bgm(seconds: float):
+    """自前で作る BGM（借りた曲ではないので権利の心配がない）。明るめのゆったりしたループ"""
+    import numpy as np
+    n = int(seconds * SR)
+    out = np.zeros(n, np.float32)
+    hz = lambda m: 440.0 * 2 ** ((m - 69) / 12)
+    beat = 60 / 96
+    chords = [(60, 64, 67, 71), (57, 60, 64, 67), (53, 57, 60, 64), (55, 59, 62, 65)]  # Cmaj7 Am7 Fmaj7 G7
+
+    def add(start: float, length: float, f: float, amp: float, decay: float, attack: float = 0.005, harm: float = 0.25):
+        s = int(start * SR)
+        if s >= n:
+            return
+        m = min(n - s, int(length * SR))
+        tt = np.arange(m, dtype=np.float32) / SR
+        env = np.minimum(1, tt / attack) * np.exp(-tt * decay) * np.minimum(1, (length - tt) / 0.08)
+        w = np.sin(2 * np.pi * f * tt) + harm * np.sin(4 * np.pi * f * tt)
+        out[s:s + m] += (amp * env * w).astype(np.float32)
+
+    bar, i = 4 * beat, 0
+    while i * bar < seconds:
+        ch = chords[i % 4]
+        t0 = i * bar
+        for m in ch:  # やわらかい和音
+            add(t0, bar + 0.3, hz(m), 0.035, 0.25, attack=0.35, harm=0.1)
+            add(t0, bar + 0.3, hz(m) * 1.004, 0.02, 0.25, attack=0.35, harm=0.0)
+        for k, m in enumerate((ch[0] - 24, ch[0] - 24, ch[2] - 24, ch[0] - 24)):  # ベース
+            add(t0 + k * beat, beat * 0.95, hz(m), 0.11, 2.5, attack=0.01, harm=0.3)
+        arp = (ch[0] + 12, ch[1] + 12, ch[2] + 12, ch[3] + 12, ch[2] + 12, ch[1] + 12, ch[2] + 12, ch[3] + 12)
+        for k, m in enumerate(arp):  # 8分の分散和音
+            add(t0 + k * beat / 2, beat, hz(m), 0.05, 6.0)
+        i += 1
+    rng = np.random.default_rng(7)  # 裏拍の小さなシェイカー
+    j = 0.5
+    while j * beat < seconds:
+        s = int(j * beat * SR)
+        m = min(n - s, int(0.06 * SR))
+        noise = rng.standard_normal(m).astype(np.float32)
+        noise = np.diff(noise, prepend=0)  # 高い音だけ
+        out[s:s + m] += 0.012 * noise * np.exp(-np.arange(m) / SR * 60)
+        j += 1
+    return out / max(float(np.abs(out).max()), 1e-6)
+
+
+def soundtrack(a: dict, hook: str, out: pathlib.Path) -> tuple[float, float, float]:
+    """声と BGM を重ねて wav に書き出す。場面の切り替わり（秒）を返す"""
+    import numpy as np
+    import wave
+    v = [voice(t) for t in narration(a, hook)]
+    a_end = max(A_END, len(v[0]) / SR + 0.8)
+    b_end = a_end + max(B_END - A_END, len(v[1]) / SR + 1.2)
+    end = b_end + max(END - B_END, len(v[2]) / SR + 1.0)
+    n = int(end * SR)
+    vo = np.zeros(n, np.float32)
+    for x, start in zip(v, (0.25, a_end + 0.35, b_end + 0.35)):
+        s = int(start * SR)
+        vo[s:s + len(x)] += x[: n - s]
+    # 声があるところは BGM を下げる（なめらかに）
+    talk = np.convolve(np.abs(vo) > 0.02, np.ones(int(0.25 * SR)) / int(0.25 * SR), mode="same")
+    duck = 0.24 - 0.14 * np.clip(talk * 3, 0, 1)
+    music = bgm(end) * duck
+    fade = np.ones(n, np.float32)
+    fade[: int(0.3 * SR)] = np.linspace(0, 1, int(0.3 * SR))
+    fade[-int(1.0 * SR):] = np.linspace(1, 0, int(1.0 * SR))
+    mix = (vo + music) * fade
+    mix /= max(1.0, float(np.abs(mix).max()) / 0.95)
+    pcm = (mix * 32767).astype("<i2")
+    with wave.open(str(out), "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes(np.repeat(pcm, 2).tobytes())
+    return a_end, b_end, end
+
+
 def render(a: dict, hook: str, out: pathlib.Path, work: pathlib.Path) -> pathlib.Path:
     shot = screenshot(a["id"], work / "screen.png")
-    s1, s2, s3 = scenes(a, hook, shot)
+    a_end, b_end, end = soundtrack(a, hook, work / "sound.wav")
+    s1, s2, s3 = scenes(a, hook, shot, scroll=max(2.0, b_end - a_end - 1.3))
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-           "-r", str(FPS), "-i", "-", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo",
+           "-r", str(FPS), "-i", "-", "-i", str(work / "sound.wav"),
            "-shortest", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
-           "-c:a", "aac", "-b:a", "64k", "-movflags", "+faststart", str(out)]
+           "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(out)]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     last_b = None
-    for i in range(int(END * FPS)):
+    for i in range(int(end * FPS)):
         t = i / FPS
-        if t < A_END:
+        if t < a_end:
             im = s1
-            if t > A_END - FADE:
+            if t > a_end - FADE:
                 last_b = s2(0)
-                im = Image.blend(s1, last_b, (t - (A_END - FADE)) / FADE)
-        elif t < B_END:
-            last_b = s2(t - A_END)
+                im = Image.blend(s1, last_b, (t - (a_end - FADE)) / FADE)
+        elif t < b_end:
+            last_b = s2(t - a_end)
             im = last_b
-            if t > B_END - FADE:
-                im = Image.blend(last_b, s3, (t - (B_END - FADE)) / FADE)
+            if t > b_end - FADE:
+                im = Image.blend(last_b, s3, (t - (b_end - FADE)) / FADE)
         else:
             im = s3
         proc.stdin.write(im.tobytes())

@@ -34,5 +34,32 @@ class IgReelTest(unittest.TestCase):
             self.assertIsNotNone(ig_reel.wrap(hook, font, ig_reel.W - 160, strict=True), k)
 
 
+
+
+
+try:
+    import pyopenjtalk
+except ImportError:  # 動画の道具を入れていない環境では飛ばす
+    pyopenjtalk = None
+
+
+@unittest.skipIf(pyopenjtalk is None, "pyopenjtalk がない")
+class SoundTest(unittest.TestCase):
+    def test_reading_fixes(self):
+        self.assertNotIn("トバリ", pyopenjtalk.g2p(ig_reel.spoken("いただきもの帳"), kana=True))
+        self.assertNotIn("ブツ", pyopenjtalk.g2p(ig_reel.spoken("いただき物"), kana=True))
+
+    def test_soundtrack_lengths(self):
+        import tempfile
+        import wave
+        a = {"name": "みずのむ", "tagline": "タップで記録"}
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp) / "s.wav"
+            a_end, b_end, end = ig_reel.soundtrack(a, "今日どれだけ水を飲んだか、覚えていますか。", out)
+            self.assertTrue(ig_reel.A_END <= a_end < b_end < end < 25)
+            with wave.open(str(out)) as w:
+                self.assertLess(abs(w.getnframes() / w.getframerate() - end), 0.05)
+
+
 if __name__ == "__main__":
     unittest.main()
