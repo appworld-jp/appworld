@@ -101,6 +101,16 @@ def caption(a: dict, hook: str) -> str:
 # 撮る前に押すボタン（あれば順に押す）。アプリによって違うものだけ書く
 DEFAULT_SETUP = (re.compile("^例(を|で)"), "サンプルを入れる", re.compile("組む$"))
 SETUP = {"gomi": ("よくある分け方で始める", "カレンダー")}
+# 例のボタンがないアプリは、開く前にこの端末の保存場所へ例のデータを入れておく（撮影用の画面の中だけ）
+SEED = {
+    "kakei": """(() => { if (localStorage.getItem('kakei.v1')) return;
+      const t = new Date(), p = n => String(n).padStart(2, '0');
+      const day = k => { const d = new Date(t); d.setDate(Math.max(1, t.getDate() - k)); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+      const rows = [[0, 1280, 0, 'スーパー'], [0, 420, 3, '電車'], [1, 980, 2, 'ランチ'], [2, 650, 1, '洗剤'],
+                    [3, 2140, 0, '週末のまとめ買い'], [4, 1500, 2, '友だちとカフェ'], [6, 860, 0, 'パン屋'], [8, 3200, 0, '']];
+      localStorage.setItem('kakei.v1', JSON.stringify({ budget: 60000,
+        e: rows.map(([k, a, c, m], i) => ({ id: 'ex' + i, d: day(k), a, c, m })) })); })();""",
+}
 
 def screenshot(app_id: str, out: pathlib.Path) -> pathlib.Path:
     from playwright.sync_api import sync_playwright
@@ -108,6 +118,8 @@ def screenshot(app_id: str, out: pathlib.Path) -> pathlib.Path:
         b = p.chromium.launch()
         ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale="ja-JP",
                             timezone_id="Asia/Tokyo")
+        if app_id in SEED:
+            ctx.add_init_script(SEED[app_id])
         pg = ctx.new_page()
         pg.goto((LAB / app_id / "index.html").as_uri())
         pg.wait_for_timeout(1200)
