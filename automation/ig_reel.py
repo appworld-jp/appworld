@@ -110,6 +110,14 @@ SEED = {
                     [3, 2140, 0, '週末のまとめ買い'], [4, 1500, 2, '友だちとカフェ'], [6, 860, 0, 'パン屋'], [8, 3200, 0, '']];
       localStorage.setItem('kakei.v1', JSON.stringify({ budget: 60000,
         e: rows.map(([k, a, c, m], i) => ({ id: 'ex' + i, d: day(k), a, c, m })) })); })();""",
+    "mizu": """(() => { if (localStorage.getItem('mizu.v1')) return;
+      const p = n => String(n).padStart(2, '0'), key = d => `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+      const days = {}, past = [1350, 1600, 900, 1500, 1200, 1750];
+      past.forEach((ml, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); d.setHours(12, 0, 0, 0);
+        days[key(d)] = [{ t: d.getTime(), ml }]; });
+      const t = new Date(), at = (h, m) => { const d = new Date(t); d.setHours(h, m, 0, 0); return d.getTime(); };
+      days[key(t)] = [{ t: at(7, 30), ml: 200 }, { t: at(10, 15), ml: 250 }, { t: at(12, 40), ml: 150 }, { t: at(15, 5), ml: 500 }];
+      localStorage.setItem('mizu.v1', JSON.stringify({ goal: 1500, days })); })();""",
 }
 
 def screenshot(app_id: str, out: pathlib.Path) -> pathlib.Path:
