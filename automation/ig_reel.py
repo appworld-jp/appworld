@@ -119,6 +119,10 @@ SEED = {
       days[key(t)] = [{ t: at(7, 30), ml: 200 }, { t: at(10, 15), ml: 250 }, { t: at(12, 40), ml: 150 }, { t: at(15, 5), ml: 500 }];
       localStorage.setItem('mizu.v1', JSON.stringify({ goal: 1500, days })); })();""",
 }
+# 入力欄に例の値を入れてから撮る（入れないと結果が出ないアプリ）。{選び方: 値}
+FILL = {"danbou": {"#pK": "120", "#pG": "180"}}  # 灯油 1L・都市ガス 1㎥ の例
+# 上の入力欄ではなく、結果の見出しから写すアプリ
+START_AT = {"danbou": "#resH"}
 
 def screenshot(app_id: str, out: pathlib.Path) -> pathlib.Path:
     from playwright.sync_api import sync_playwright
@@ -142,14 +146,27 @@ def screenshot(app_id: str, out: pathlib.Path) -> pathlib.Path:
                     pg.wait_for_timeout(700)
                 except Exception:  # noqa: BLE001  押せなくても、そのままの画面を撮る
                     pass
+        for sel, value in FILL.get(app_id, {}).items():
+            if pg.locator(sel).count():
+                pg.locator(sel).first.fill(value)
+                pg.locator(sel).first.dispatch_event("change")
+        if app_id in FILL:
+            pg.wait_for_timeout(700)
         # 画面に浮いている物（「〜しました」の知らせ、右下のボタンなど）は、長い1枚の写真では邪魔になるので隠す
         pg.evaluate("""() => { for (const e of document.querySelectorAll('body *')) {
             const s = getComputedStyle(e); if (s.position === 'fixed' || s.position === 'sticky') e.style.display = 'none'; } }""")
         pg.wait_for_timeout(300)
         pg.evaluate("window.scrollTo(0, 0)")
+        top = 0
+        if app_id in START_AT and pg.locator(START_AT[app_id]).count():
+            top = max(0, int(pg.locator(START_AT[app_id]).first.evaluate(
+                "e => e.getBoundingClientRect().top + window.scrollY")) - 16)
         pg.screenshot(path=str(out), full_page=True)
         b.close()
     im = Image.open(out)
+    if top:
+        im.crop((0, top * 2, im.width, im.height)).save(out)
+        im = Image.open(out)
     if im.height > im.width * 2.6:  # 長すぎるページは上だけ使う（下のほうは入力欄や設定になりがち）
         im.crop((0, 0, im.width, int(im.width * 2.6))).save(out)
     return out
