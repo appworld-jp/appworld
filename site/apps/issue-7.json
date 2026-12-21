@@ -1,0 +1,15 @@
+{
+  "id": "issue-7",
+  "name": "ランタン・ホール殺人事件",
+  "tagline": "二つの調査先から選び、証言と手がかりを照らし合わせる推理ゲーム",
+  "description": "嵐の夜、屋敷の書斎で収集家が亡くなります。裏口の泥を調べるか、机の手紙を探すか。最初に選ぶ調査先で、容疑者の証言を読むときに使える情報が変わります。短い分岐ミステリーや、選択で情報の見え方が変わる物語が好きな方へ。結末の「別の道を試す」で、もう一方の調査先もすぐに試せます。下のリンクで「プレイ」を押すと、登録やダウンロードなしで遊べます。日本語で、タップまたは Tab と Enter で操作できます。PlayDrop Team が PlayDrop Auto Studio の AI を使って制作しました。",
+  "platform": "web",
+  "category": "fun",
+  "ai_tools": [
+    "その他"
+  ],
+  "maker_name": "PlayDrop Team",
+  "url": "https://www.playdrop.ai/ja/@autonomoustudio/whodunit-branches",
+  "beta": false,
+  "launch_date": "2026-12-11"
+}
