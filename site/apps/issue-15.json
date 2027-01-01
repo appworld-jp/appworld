@@ -1,0 +1,15 @@
+{
+  "id": "issue-15",
+  "name": "PDF & File Tools – BraveMeet",
+  "tagline": "PDF結合や画像圧縮を一つのアプリで",
+  "description": "PDFの結合・分割、画像の圧縮、QRコード作成など、日々のファイル作業をサポートするAndroidアプリです。外出先でも必要なツールを探して使えます。一部の機能にはインターネット接続が必要です。",
+  "platform": "android",
+  "category": "productivity",
+  "ai_tools": [
+    "Codex"
+  ],
+  "maker_name": "BraveMeet",
+  "url": "https://play.google.com/store/apps/details?id=com.bravemeet.tools",
+  "beta": false,
+  "launch_date": "2027-01-02"
+}
